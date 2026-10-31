@@ -1,0 +1,14 @@
+{
+  "name": "pocketshop",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "pnpm --filter mobile start",
+    "lint": "pnpm --filter mobile lint",
+    "typecheck": "pnpm --filter mobile typecheck",
+    "test": "pnpm --filter mobile test"
+  }
+}
