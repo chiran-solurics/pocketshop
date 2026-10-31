@@ -1,0 +1,75 @@
+name: Develop Build
+
+# Builds an installable Android app (.apk) on GitHub's own machines.
+# It does not use Expo's build quota and costs nothing within the free Actions minutes.
+on:
+  schedule:
+    - cron: '30 16 * * 0' # Sunday 22:00 Sri Lanka time
+  workflow_dispatch: # Run workflow -> pick any branch
+
+concurrency:
+  group: develop-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Skip the weekly build if develop did not change
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -z "$(git log --since='7 days ago' --oneline)" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changes.outputs.skip == 'false'
+        uses: pnpm/action-setup@v4
+      - if: steps.changes.outputs.skip == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.changes.outputs.skip == 'false'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - if: steps.changes.outputs.skip == 'false'
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate the Android project
+        if: steps.changes.outputs.skip == 'false'
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build the APK
+        if: steps.changes.outputs.skip == 'false'
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Upload the APK
+        if: steps.changes.outputs.skip == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocketshop-${{ github.ref_name }}-${{ github.run_number }}
+          path: apps/mobile/android/app/build/outputs/apk/release/*.apk
+          retention-days: 14
+
+      - name: Post the result to Discord
+        if: always() && steps.changes.outputs.skip == 'false'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_BUILDS_WEBHOOK }}
+          STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "No DISCORD_BUILDS_WEBHOOK secret set, skipping."; exit 0; fi
+          curl -sS -H "Content-Type: application/json" -X POST "$WEBHOOK" \
+            -d "{\"content\": \"Develop Build on ${{ github.ref_name }}: ${STATUS}. APK and logs: ${RUN_URL}\"}"
