@@ -1,0 +1,25 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "retry": "Try again",
+    "error": "Something went wrong.",
+    "notSignedIn": "Sign in to your shop to see this."
+  },
+  "tabs": {
+    "sales": "Sales",
+    "products": "Products",
+    "naya": "Naya book",
+    "reports": "Reports"
+  },
+  "products": {
+    "title": "Products",
+    "empty": "No products yet. Add your first product to start selling.",
+    "lowStock": "Low stock"
+  },
+  "comingSoon": "Coming soon",
+  "sync": {
+    "offline": "Offline",
+    "waiting": "{{count}} waiting to sync",
+    "synced": "Synced"
+  }
+}
