@@ -1,0 +1,40 @@
+name: Database
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths: ['supabase/**', '.github/workflows/db.yml']
+  push:
+    branches: [develop, main]
+    paths: ['supabase/**', '.github/workflows/db.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: db-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Only the database is needed for migrations and pgTAP tests.
+      - name: Start local Supabase
+        run: pnpm supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,mailpit
+      - name: Apply migrations and seed from scratch
+        run: pnpm supabase db reset
+      - name: pgTAP tests (RLS, roles)
+        run: pnpm supabase test db
+      - name: Generated types are up to date
+        run: |
+          pnpm --silent supabase gen types --schema public > apps/mobile/shared/types/database.ts
+          git diff --exit-code apps/mobile/shared/types/database.ts || {
+            echo "::error::apps/mobile/shared/types/database.ts is out of date. Run: pnpm db:types";
+            exit 1; }
