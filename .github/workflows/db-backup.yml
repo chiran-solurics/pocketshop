@@ -1,0 +1,47 @@
+name: Database backup
+
+# The Supabase free plan has no backups, so this dumps the cloud database every
+# night and keeps each dump as a workflow artifact for 30 days.
+# Secrets: SUPABASE_DB_URL = the Session pooler connection string (port 5432)
+# from Supabase > Connect. GitHub runners have no IPv6, so the direct
+# db.<ref>.supabase.co URL does not work here.
+
+on:
+  schedule:
+    - cron: '30 20 * * *' # 02:00 Sri Lanka time
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Dump roles, schema and data
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          pnpm supabase db dump --db-url "$DB_URL" --role-only -f backup/roles.sql
+          pnpm supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          pnpm supabase db dump --db-url "$DB_URL" --data-only --use-copy -f backup/data.sql
+          ls -la backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 30
+      - name: Tell Discord if the backup failed
+        if: failure()
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_BUILDS_WEBHOOK }}
+        run: |
+          [ -n "$WEBHOOK" ] && curl -sS -H 'Content-Type: application/json' \
+            -d "{\"content\":\"Database backup FAILED: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
+            "$WEBHOOK" || true

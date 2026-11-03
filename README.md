@@ -1,6 +1,6 @@
 # PocketShop
 
-Sales and stock module for small Sri Lankan retail shops: counter sales that work offline, a product catalogue, stock tracking, a digital naya (credit) book and owner reports, in English, Sinhala and Tamil.
+A shop management app for small Sri Lankan retail shops: counter sales that work offline, a product catalogue, stock tracking, a digital naya (credit) book and owner reports, in English, Sinhala and Tamil.
 
 ## Quick start
 
@@ -13,6 +13,22 @@ pnpm start
 ```
 
 Then press `a` for Android, `i` for iOS or `w` for web, or scan the QR code with Expo Go.
+
+## Local database (Supabase)
+
+Each developer runs their own Supabase in Docker. Install Docker Desktop and start it first. The Supabase CLI comes with `pnpm install`, so you do not install it globally.
+
+```
+pnpm db:start    # first run downloads the images and can take about 10 minutes
+pnpm db:reset    # rebuild from supabase/migrations and load supabase/seed.sql
+pnpm db:test     # pgTAP tests in supabase/tests (RLS and roles)
+pnpm db:types    # regenerate apps/mobile/shared/types/database.ts after a migration
+pnpm db:stop
+```
+
+`pnpm db:start` prints the API URL and the publishable key for `apps/mobile/.env.local`. Seed logins: `owner@pocketshop.test` and `assistant@pocketshop.test`, both with the password `password123`. They exist only in your local database.
+
+Database rules: every change is a new file from `pnpm supabase migration new <name>`, never an edit to an old one. Every table has RLS enabled in the same migration (a test fails otherwise). Nobody changes the cloud database by hand; the team lead applies migrations to it.
 
 ## Checks
 
