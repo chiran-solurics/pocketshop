@@ -9,6 +9,14 @@
     "start": "pnpm --filter mobile start",
     "lint": "pnpm --filter mobile lint",
     "typecheck": "pnpm --filter mobile typecheck",
-    "test": "pnpm --filter mobile test"
+    "test": "pnpm --filter mobile test",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types --schema public > apps/mobile/shared/types/database.ts"
+  },
+  "devDependencies": {
+    "supabase": "3.0.0"
   }
 }
