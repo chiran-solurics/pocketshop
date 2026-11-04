@@ -30,6 +30,8 @@ pnpm db:stop
 
 Database rules: every change is a new file from `pnpm supabase migration new <name>`, never an edit to an old one. Every table has RLS enabled in the same migration (a test fails otherwise). Nobody changes the cloud database by hand; the team lead applies migrations to it.
 
+Commands run against your local database by default. To target the cloud project, add `--remote`, for example `pnpm supabase db push --remote --dry-run`. Only the team lead does this.
+
 ## Checks
 
 ```
