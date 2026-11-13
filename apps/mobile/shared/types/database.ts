@@ -39,6 +39,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"waitlist": {
+                  Row: {
+                    "consent": boolean,"created_at": string,"email": string | null,"id": string,"name": string,"phone": string,"shop_name": string,"shop_type": string | null,"source": string,"town": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent": boolean,"created_at"?: string,"email"?: string | null,"id"?: string,"name": string,"phone": string,"shop_name": string,"shop_type"?: string | null,"source"?: string,"town": string
+                  }
+                  Update: {
+                    "consent"?: boolean,"created_at"?: string,"email"?: string | null,"id"?: string,"name"?: string,"phone"?: string,"shop_name"?: string,"shop_type"?: string | null,"source"?: string,"town"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
