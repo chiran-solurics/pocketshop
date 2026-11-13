@@ -1,0 +1,189 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', 'Noto Sans Sinhala', 'Noto Sans Tamil', ui-sans-serif, system-ui, sans-serif;
+  --font-hand: 'Kalam', 'Segoe Print', cursive;
+  --font-si: 'Noto Sans Sinhala', 'Schibsted Grotesk Variable', sans-serif;
+  --font-ta: 'Noto Sans Tamil', 'Schibsted Grotesk Variable', sans-serif;
+
+  --color-shop: #0f4c45;
+  --color-shop-deep: #0a3530;
+  --color-shop-soft: #e4edeb;
+  --color-marigold: #f2a541;
+  --color-marigold-soft: #fdf1da;
+  --color-page: #fbfcfa;
+  --color-ink: #16211f;
+  --color-muted: #4b5a57;
+  --color-line: #d7e0de;
+  --color-paper: #fdfdfb;
+  --color-rule: #9db7d5;
+  --color-margin: #d0574b;
+  --color-pen: #1f3a8a;
+
+  /* Risk bands, same as the app. -text variants pass AA on their soft background. */
+  --color-reliable: #1e8e5a;
+  --color-reliable-text: #146a42;
+  --color-reliable-soft: #e3f3ea;
+  --color-watch: #b7790a;
+  --color-watch-text: #7f5306;
+  --color-watch-soft: #fbefd6;
+  --color-risk: #c0392b;
+  --color-risk-text: #a02c20;
+  --color-risk-soft: #fbe5e2;
+  --color-new: #55605d;
+  --color-new-soft: #eceeed;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-marigold);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-light :focus-visible,
+  .on-light:focus-visible {
+    outline-color: var(--color-shop);
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.4rem;
+    border-radius: 0.75rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color 150ms,
+      color 150ms,
+      transform 150ms;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--color-marigold);
+    color: var(--color-shop-deep);
+  }
+  .btn-primary:hover {
+    background: #f6b964;
+  }
+  .btn-ghost {
+    border: 2px solid rgb(255 255 255 / 0.85);
+    color: #fff;
+  }
+  .btn-ghost:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .btn-dark {
+    background: var(--color-shop);
+    color: #fff;
+  }
+  .btn-dark:hover {
+    background: var(--color-shop-deep);
+  }
+
+  /* Exercise-book paper: blue rules every 2em, red margin line. Sized in em so it scales. */
+  .ruled {
+    background-color: var(--color-paper);
+    background-image:
+      linear-gradient(to right, transparent 3.1em, var(--color-margin) 3.1em, var(--color-margin) 3.22em, transparent 3.22em),
+      repeating-linear-gradient(to bottom, transparent 0, transparent calc(2em - 1px), var(--color-rule) calc(2em - 1px), var(--color-rule) 2em);
+    background-position: 0 0, 0 3.5em;
+    background-repeat: no-repeat, repeat-y;
+    background-size: 100% 100%, 100% calc(100% - 3.5em);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .badge-reliable {
+    background: var(--color-reliable-soft);
+    color: var(--color-reliable-text);
+  }
+  .badge-watch {
+    background: var(--color-watch-soft);
+    color: var(--color-watch-text);
+  }
+  .badge-risk {
+    background: var(--color-risk-soft);
+    color: var(--color-risk-text);
+  }
+  .badge-new {
+    background: var(--color-new-soft);
+    color: var(--color-new);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 0.6rem;
+    border: 1.5px solid #b9c7c4;
+    background: #fff;
+    padding: 0.65rem 0.85rem;
+    color: var(--color-ink);
+    font: inherit;
+  }
+  .field:focus-visible {
+    outline: 3px solid var(--color-marigold);
+    outline-offset: 1px;
+    border-color: var(--color-shop);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-risk);
+  }
+}

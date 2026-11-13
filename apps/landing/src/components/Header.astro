@@ -1,0 +1,82 @@
+---
+import Logo from './Logo.astro';
+
+interface Props {
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
+const links = [
+  { href: `${base}#features`, label: 'Features' },
+  { href: `${base}#credit`, label: 'Credit insight' },
+  { href: `${base}#how`, label: 'How it works' },
+  { href: `${base}#team`, label: 'Team' },
+];
+---
+<header class="on-light sticky top-0 z-40 border-b border-line/70 bg-page/95 backdrop-blur supports-[backdrop-filter]:bg-page/85">
+  <nav class="wrap flex h-16 items-center justify-between gap-4" aria-label="Main">
+    <a href="/" class="flex items-center gap-2.5 rounded-md text-shop">
+      <Logo size={36} />
+      <span class="text-xl font-bold tracking-tight">PocketShop</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 md:flex">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} class="rounded-md px-3 py-2 text-[0.95rem] font-medium text-muted hover:text-shop">{l.label}</a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <a href={`${base}#early-access`} class="btn btn-dark hidden min-h-11 px-4 py-2 text-[0.95rem] sm:inline-flex">Get early access</a>
+      <button
+        type="button"
+        class="inline-flex size-11 items-center justify-center rounded-lg text-shop md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-button
+      >
+        <span class="sr-only">Menu</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path data-open d="M4 7h16M4 12h16M4 17h16" />
+          <path data-close class="hidden" d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden border-t border-line bg-page md:hidden" data-menu>
+    <ul class="wrap flex flex-col py-2">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} class="block rounded-md py-3 text-lg font-medium text-ink" data-menu-link>{l.label}</a>
+        </li>
+      ))}
+      <li class="py-3">
+        <a href={`${base}#early-access`} class="btn btn-dark w-full" data-menu-link>Get early access</a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  if (button && menu) {
+    const set = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('hidden', !open);
+      button.querySelector('[data-open]')?.classList.toggle('hidden', open);
+      button.querySelector('[data-close]')?.classList.toggle('hidden', !open);
+    };
+    button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+    menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => set(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        button.focus();
+      }
+    });
+  }
+</script>

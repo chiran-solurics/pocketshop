@@ -37,3 +37,6 @@ npm-debug.*
 coverage/
 package-lock.json
 yarn.lock
+
+# Astro (apps/landing)
+.astro/

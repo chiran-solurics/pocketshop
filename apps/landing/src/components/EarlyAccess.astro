@@ -1,0 +1,130 @@
+---
+const url = import.meta.env.PUBLIC_SUPABASE_URL ?? '';
+const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '';
+const shopTypes = ['Grocery', 'Hardware', 'Pharmacy', 'Bookshop or stationery', 'Wholesale', 'Other'];
+---
+<section id="early-access" class="bg-shop py-20 text-white md:py-28" aria-labelledby="ea-title">
+  <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+    <div>
+      <h2 id="ea-title" class="text-3xl font-bold sm:text-[2.8rem]">Run your shop from your phone</h2>
+      <p class="mt-5 max-w-lg text-lg text-white/90 sm:text-xl">
+        We are looking for shops to use PocketShop early and tell us what to change. Leave your details and a team member will call or message you.
+      </p>
+      <ul class="mt-8 space-y-3 text-white/90">
+        <li class="flex gap-3"><span aria-hidden="true" class="text-marigold">✓</span> We only use your details to contact you about PocketShop.</li>
+        <li class="flex gap-3"><span aria-hidden="true" class="text-marigold">✓</span> We never share them with anyone else.</li>
+        <li class="flex gap-3"><span aria-hidden="true" class="text-marigold">✓</span> Ask us to delete them at any time.</li>
+      </ul>
+    </div>
+
+    <div class="on-light rounded-2xl bg-white p-6 text-ink shadow-[0_24px_50px_-24px_rgb(0_0_0/0.5)] sm:p-8">
+      <form id="waitlist-form" novalidate data-url={url} data-key={key} class="grid gap-5">
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="wl-name" class="mb-1.5 block font-semibold">Your name</label>
+            <input id="wl-name" name="name" class="field" required maxlength="80" autocomplete="name" aria-describedby="wl-name-err" />
+            <p id="wl-name-err" class="err mt-1 hidden text-sm font-medium text-risk-text">Enter your name.</p>
+          </div>
+          <div>
+            <label for="wl-shop" class="mb-1.5 block font-semibold">Shop name</label>
+            <input id="wl-shop" name="shop_name" class="field" required maxlength="120" autocomplete="organization" aria-describedby="wl-shop-err" />
+            <p id="wl-shop-err" class="err mt-1 hidden text-sm font-medium text-risk-text">Enter your shop’s name.</p>
+          </div>
+          <div>
+            <label for="wl-phone" class="mb-1.5 block font-semibold">Phone number</label>
+            <input id="wl-phone" name="phone" type="tel" class="field" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="077 123 4567" aria-describedby="wl-phone-err" />
+            <p id="wl-phone-err" class="err mt-1 hidden text-sm font-medium text-risk-text">Enter a phone number with 9 to 12 digits.</p>
+          </div>
+          <div>
+            <label for="wl-email" class="mb-1.5 block font-semibold">Email <span class="font-normal text-muted">(optional)</span></label>
+            <input id="wl-email" name="email" type="email" class="field" maxlength="160" autocomplete="email" aria-describedby="wl-email-err" />
+            <p id="wl-email-err" class="err mt-1 hidden text-sm font-medium text-risk-text">Check the email address, or leave it empty.</p>
+          </div>
+          <div>
+            <label for="wl-town" class="mb-1.5 block font-semibold">Town</label>
+            <input id="wl-town" name="town" class="field" required maxlength="80" autocomplete="address-level2" aria-describedby="wl-town-err" />
+            <p id="wl-town-err" class="err mt-1 hidden text-sm font-medium text-risk-text">Enter the town your shop is in.</p>
+          </div>
+          <div>
+            <label for="wl-type" class="mb-1.5 block font-semibold">Type of shop <span class="font-normal text-muted">(optional)</span></label>
+            <select id="wl-type" name="shop_type" class="field">
+              <option value="">Choose one</option>
+              {shopTypes.map((t) => <option value={t}>{t}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <!-- Spam trap: hidden from people, bots fill it in. -->
+        <div class="hidden" aria-hidden="true">
+          <label for="wl-website">Website</label>
+          <input id="wl-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div>
+          <label class="flex items-start gap-3">
+            <input id="wl-consent" name="consent" type="checkbox" required class="mt-1 size-5 shrink-0 accent-[#0F4C45]" aria-describedby="wl-consent-err" />
+            <span>I agree that the PocketShop team can contact me about early access. Read the <a href="/privacy" class="font-semibold text-shop underline underline-offset-2">privacy notice</a>.</span>
+          </label>
+          <p id="wl-consent-err" class="err mt-1 hidden text-sm font-medium text-risk-text">Tick the box so we can contact you.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full text-lg sm:w-auto sm:justify-self-start" data-submit>Join the early access list</button>
+        <p class="min-h-6 font-medium" role="status" aria-live="polite" data-form-status></p>
+      </form>
+
+      <div class="hidden text-center" data-form-done tabindex="-1">
+        <div class="mx-auto grid size-14 place-items-center rounded-full bg-marigold text-2xl text-shop-deep" aria-hidden="true">✓</div>
+        <h3 class="mt-4 text-2xl font-bold">You’re on the list</h3>
+        <p class="mx-auto mt-2 max-w-sm text-muted">Thank you. A team member will call or message you when PocketShop is ready to try in your shop.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { submitWaitlist, validate } from '../scripts/waitlist';
+
+  const form = document.querySelector<HTMLFormElement>('#waitlist-form');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const done = document.querySelector<HTMLElement>('[data-form-done]')!;
+
+    const showErrors = (bad: string[]) => {
+      form.querySelectorAll<HTMLInputElement>('input, select').forEach((el) => {
+        const isBad = bad.includes(el.name);
+        if (isBad) el.setAttribute('aria-invalid', 'true');
+        else el.removeAttribute('aria-invalid');
+        const err = document.getElementById(`${el.id}-err`);
+        err?.classList.toggle('hidden', !isBad);
+      });
+      if (bad.length) form.querySelector<HTMLElement>(`[name="${bad[0]}"]`)?.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const { entry, errors } = validate(data);
+      showErrors(errors);
+      if (errors.length) {
+        status.textContent = errors.length === 1 ? 'One field needs a fix.' : `${errors.length} fields need a fix.`;
+        return;
+      }
+      if (data.get('website')) return; // a bot filled the trap
+
+      submit.disabled = true;
+      submit.textContent = 'Saving…';
+      status.textContent = '';
+      const result = await submitWaitlist(form.dataset.url ?? '', form.dataset.key ?? '', entry!);
+      submit.disabled = false;
+      submit.textContent = 'Join the early access list';
+      if (result.ok) {
+        form.classList.add('hidden');
+        done.classList.remove('hidden');
+        done.focus();
+      } else {
+        status.textContent = result.message;
+      }
+    });
+  }
+</script>

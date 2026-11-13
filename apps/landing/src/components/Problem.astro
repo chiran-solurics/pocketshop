@@ -1,0 +1,52 @@
+---
+// The paper books a shop keeps today, drawn as exercise-book covers.
+const books = [
+  { label: 'Naya', cover: 'bg-[#2f5d9e]', text: 'Credit gets forgotten, and years of records can be lost to one wet or torn book.' },
+  { label: 'Bills', cover: 'bg-[#a8443a]', text: 'Bills go missing, so nobody can check what was sold yesterday.' },
+  { label: 'Suppliers', cover: 'bg-[#3c7a52]', text: 'The supplier visit turns into an argument about what is owed.' },
+  { label: 'Cheques', cover: 'bg-[#7a5a3a]', text: 'Due dates slip past without anyone noticing.' },
+  { label: 'Low stock', cover: 'bg-[#5b5f66]', text: 'Shelves run empty, and slow stock spoils at the back.' },
+];
+const touches = ['the bill', 'the stock', "the customer's naya", "the month's profit"];
+---
+<section class="on-light py-20 md:py-28" aria-labelledby="problem-title">
+  <div class="wrap">
+    <h2 id="problem-title" class="max-w-4xl text-3xl font-bold text-ink sm:text-[2.6rem]">
+      One book for credit. One for bills. One for suppliers.
+    </h2>
+    <p class="mt-4 max-w-2xl text-lg text-muted sm:text-xl">
+      Most small shops in Sri Lanka still run on paper. It works, barely.
+    </p>
+
+    <ul class="mt-12 grid gap-x-5 gap-y-8 sm:grid-cols-3 sm:gap-y-10 lg:grid-cols-5">
+      {books.map((b, i) => (
+        <li class="flex items-start gap-5 sm:block sm:max-w-[15rem]">
+          <div aria-hidden="true" class={`relative aspect-[3/4] w-[5.5rem] shrink-0 sm:w-[78%] rounded-r-md rounded-l-sm ${b.cover} shadow-[inset_0.6rem_0_0_rgb(0_0_0/0.18),0_10px_18px_-10px_rgb(0_0_0/0.5)]`} style={`transform: rotate(${[-2, 1.5, -1, 2, -1.5][i]}deg)`}>
+            <div class="absolute inset-x-[16%] top-[22%] rounded-sm bg-[#fdfdf7] px-1 py-1 text-center font-hand text-[0.7rem] sm:px-2 sm:py-1.5 sm:text-lg font-bold leading-tight text-pen shadow-sm">{b.label}</div>
+          </div>
+          <div><h3 class="text-lg font-bold text-ink sm:mt-5">{b.label} book</h3>
+          <p class="mt-1 text-[0.98rem] leading-snug text-muted">{b.text}</p></div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mt-20 grid gap-10 border-t border-line pt-12 lg:grid-cols-2 lg:gap-16">
+      <p class="text-2xl font-semibold leading-snug text-ink sm:text-3xl">
+        And at the end of the month, the owner still cannot say if the shop made a profit.
+      </p>
+      <div>
+        <p class="text-lg text-muted">
+          PocketShop puts every book into one app, built around the sale. Ring up the items, take cash or give credit, and send the bill on WhatsApp. That one sale updates:
+        </p>
+        <ul class="mt-5 flex flex-wrap gap-2.5">
+          {touches.map((t) => (
+            <li class="inline-flex items-center gap-2 rounded-full bg-shop-soft px-4 py-2 font-semibold text-shop">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

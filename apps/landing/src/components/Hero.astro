@@ -1,0 +1,129 @@
+---
+// The hero's one moment: entries in a paper naya book are ticked off
+// and arrive in the app as rows with a risk badge.
+const entries = [
+  { date: '6/11', name: 'Mr. Sunil', amount: '1,200', initial: 'S', band: 'reliable', label: 'Reliable', reason: 'Paid 7 of the last 8 on time', owes: '1,200' },
+  { date: '7/11', name: 'Priya Stores', amount: '2,150', initial: 'P', band: 'watch', label: 'Watch', reason: 'Paid late 3 of the last 5', owes: '12,750' },
+  { date: '8/11', name: 'Suresh (lorry)', amount: '3,200', initial: 'S', band: 'risk', label: 'High risk', reason: '3,200 overdue for 45 days', owes: '5,600' },
+  { date: '9/11', name: 'Sumana', amount: '450', initial: 'S', band: 'new', label: 'New', reason: 'Not enough history yet', owes: '450' },
+];
+const bandIcon: Record<string, string> = { reliable: '✓', watch: '!', risk: '!!', new: '•' };
+---
+<section class="relative overflow-hidden bg-shop text-white" aria-labelledby="hero-title">
+  <div class="wrap grid items-center gap-12 pb-16 pt-12 md:pb-20 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pb-24 lg:pt-20">
+    <div class="max-w-xl">
+      <p class="mb-5 inline-flex rounded-full bg-marigold px-3.5 py-1 text-sm font-semibold text-shop-deep">
+        Made for small shops in Sri Lanka
+      </p>
+      <h1 id="hero-title" class="text-[2.6rem] font-extrabold leading-[1.02] sm:text-6xl lg:text-[4.1rem]">
+        Your shop books, in your pocket.
+      </h1>
+      <p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-white/90 sm:text-xl">
+        Sales, stock, the naya book and suppliers in one simple app. It works offline at a busy counter, in Sinhala, Tamil and English.
+      </p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="#early-access" class="btn btn-primary text-lg">Get early access</a>
+        <a href="#how" class="btn btn-ghost text-lg">See how it works</a>
+      </div>
+      <p class="mt-8 max-w-md text-[0.95rem] text-white/80">
+        Shaped with the owners of six shops we visited. Commissioned by Solurics (Pvt) Ltd.
+      </p>
+    </div>
+
+    <div
+      class="hero-visual relative mx-auto aspect-[1/0.9] w-full max-w-[36rem]"
+      role="img"
+      aria-label="A handwritten naya book page with four credit entries. Next to it, the same customers in the PocketShop app, each with a badge: Reliable, Watch, High risk and New."
+    >
+      <!-- Paper naya book -->
+      <div aria-hidden="true" class="book ruled absolute left-0 top-[9%] w-[60%] rounded-[0.35em] shadow-[0_1.2em_2.5em_-0.6em_rgb(0_0_0/0.45)]">
+        <div class="flex h-[3.5em] items-end justify-between pb-[0.35em] pl-[4em] pr-[20%] font-hand font-bold text-pen"><span class="text-[1.35em]">Naya book</span><span class="text-[1.05em]">Nov</span></div>
+        <ul class="pb-[2em] font-hand text-pen">
+          {entries.map((e, i) => (
+            <li class="relative flex h-[2em] items-end gap-[0.6em] pb-[0.2em] pl-[3.7em] pr-[20%] leading-none" style={`--i:${i}`}>
+              <span class="w-[2.6em] shrink-0 text-[0.9em] opacity-80">{e.date}</span>
+              <span class="truncate text-[1.1em]">{e.name}</span>
+              <span class="ml-auto text-[1.1em]">{e.amount}</span>
+              <svg class="tick absolute left-[0.65em] top-[0.2em] h-[1.5em] w-[1.9em]" viewBox="0 0 30 24" fill="none">
+                <path d="M3 13 L11 20 L27 3" stroke="#C0392B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </li>
+          ))}
+          <li class="flex h-[2em] items-end pb-[0.2em] pl-[3.7em]"><span class="text-[1em] opacity-70">Suresh paid?? ask him</span></li>
+          <li class="h-[2em]"></li>
+        </ul>
+      </div>
+
+      <!-- Phone -->
+      <div aria-hidden="true" class="phone absolute right-0 top-0 w-[50%] rounded-[2.2em] border-[0.55em] border-[#0a1f1c] bg-[#0a1f1c] shadow-[0_1.6em_3em_-0.8em_rgb(0_0_0/0.55)]">
+        <div class="overflow-hidden rounded-[1.7em] bg-[#f5f6f4] text-ink">
+          <div class="bg-shop px-[1.1em] pb-[1em] pt-[0.7em] text-white">
+            <div class="flex justify-between text-[0.62em] font-semibold"><span>9:41</span><span>●●● ▮</span></div>
+            <div class="mt-[0.7em] text-[1.15em] font-bold leading-tight">Naya book</div>
+            <div class="text-[0.7em] text-white/80">42 customers owe LKR 186,400</div>
+          </div>
+          <ul class="space-y-[0.5em] p-[0.7em]">
+            {entries.map((e, i) => (
+              <li class="row flex items-start gap-[0.6em] rounded-[0.7em] bg-white p-[0.65em] shadow-[0_1px_0_rgb(0_0_0/0.06)]" style={`--i:${i}`}>
+                <span class="grid size-[2em] shrink-0 place-items-center rounded-full bg-shop-soft text-[0.8em] font-bold text-shop">{e.initial}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-baseline justify-between gap-[0.4em]">
+                    <span class="truncate text-[0.8em] font-bold">{e.name}</span>
+                    <span class="shrink-0 text-[0.72em] font-bold">LKR {e.owes}</span>
+                  </span>
+                  <span class={`badge badge-${e.band} mt-[0.3em] !text-[0.62em]`}>{bandIcon[e.band]} {e.label}</span>
+                  <span class="mt-[0.2em] block truncate text-[0.62em] text-muted">{e.reason}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div class="flex items-end justify-around border-t border-line bg-white px-[0.4em] pb-[0.6em] pt-[0.45em] text-[0.58em] text-muted">
+            <span>Home</span><span class="font-bold text-shop">Naya</span>
+            <span class="-mt-[1.6em] grid size-[3.2em] place-items-center rounded-full bg-marigold font-bold text-shop-deep">Sell</span>
+            <span>Stock</span><span>More</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-visual {
+    /* Everything inside is sized in em, so the whole picture scales with the screen. */
+    font-size: clamp(9px, 2.75vw, 15px);
+  }
+  .book {
+    transform: rotate(-4deg);
+  }
+  @media (min-width: 64rem) {
+    .hero-visual {
+      font-size: clamp(11px, 1.08vw, 15px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tick path {
+      stroke-dasharray: 40;
+      stroke-dashoffset: 40;
+      animation: draw 0.38s ease-out forwards;
+      animation-delay: calc(0.7s + var(--i) * 0.5s);
+    }
+    .row {
+      /* Revealed with a wipe, not a fade, so text contrast is always full. */
+      clip-path: inset(0 100% 0 0 round 0.7em);
+      animation: arrive 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      animation-delay: calc(0.95s + var(--i) * 0.5s);
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes arrive {
+    to {
+      clip-path: inset(0 0 0 0 round 0.7em);
+    }
+  }
+</style>
