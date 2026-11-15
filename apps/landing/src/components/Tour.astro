@@ -1,0 +1,68 @@
+---
+import { Picture } from 'astro:assets';
+import sell from '../assets/screens/03-sell-items.png';
+import credit from '../assets/screens/05-credit-sale.png';
+import naya from '../assets/screens/08-naya-book.png';
+import chase from '../assets/screens/10-who-to-chase.png';
+import stock from '../assets/screens/11-stock.png';
+import sellBy from '../assets/screens/14-sell-by.png';
+import supplier from '../assets/screens/13-supplier.png';
+import profit from '../assets/screens/15-profit-report.png';
+
+const chapters = [
+  { kicker: 'At the counter', title: 'Ring up a sale before the queue builds', text: 'Search by name or tap a favourite. Cash, card, cheque, credit or a split. The bill goes out on WhatsApp.', src: sell, alt: 'New sale screen with product search and a favourites grid of rice, dhal, sugar and more.' },
+  { kicker: 'Giving credit', title: 'See who pays on time, right when it matters', text: 'Each customer carries a badge worked out from your own naya book, with the reason next to it. It never blocks a sale.', src: credit, alt: 'Review credit sale screen: Sunil has a Reliable badge, paid 7 of the last 8 on time, new balance LKR 3,350.' },
+  { kicker: 'The naya book', title: 'Every rupee owed, in one list', text: 'Due dates, part payments and one-tap reminders. No more lost diaries.', src: naya, alt: 'Naya book screen: 3 customers owe LKR 12,900, each with a risk badge.' },
+  { kicker: 'Who to chase', title: 'Know who to call first', text: 'Overdue customers ranked by amount, days late and risk.', src: chase, alt: 'Who to chase screen ranking overdue customers, Saman first at LKR 3,200 and 45 days.' },
+  { kicker: 'Stock', title: 'Reorder before the shelf is empty', text: 'Low-stock, slow-moving and negative stock flagged against each item’s reorder level.', src: stock, alt: 'Stock screen with low-stock, slow-moving and negative stock badges.' },
+  { kicker: 'Sell-by', title: 'Catch slow stock before it spoils', text: 'Put slow or expiring batches on offer, or return them while you can.', src: sellBy, alt: 'Ageing alerts screen listing expiry, sell-by and slow-moving batches with their value at cost.' },
+  { kicker: 'Suppliers', title: 'Settle up without the argument', text: 'What you owe, what you paid, sell-first-pay-later deals and cheque due dates, all in one place.', src: supplier, alt: 'Supplier screen for Ceylon Hardware: LKR 18,400 owed, next payment due 16 Nov, with deliveries and payments.' },
+  { kicker: 'Profit', title: 'Finally know if the month made money', text: 'Sales minus cost, expenses and write-offs, across every payment type. Owner only.', src: profit, alt: 'Monthly profit and loss report with net profit LKR 96,400.' },
+];
+---
+<section id="features" class="on-dark bg-shop-deep py-20 text-white md:py-28" aria-labelledby="tour-title">
+  <div class="wrap">
+    <p class="eyebrow">02 · Features</p>
+    <h2 id="tour-title" class="max-w-2xl text-3xl font-bold sm:text-[2.8rem]">A tour of <em>the app.</em></h2>
+    <div class="mt-12 grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-20">
+      <ol class="space-y-16 lg:space-y-0">
+        {chapters.map((c, i) => (
+          <li class="chapter lg:flex lg:min-h-[78vh] lg:items-center" data-step={i}>
+            <div class="max-w-lg">
+              <p class="font-semibold text-marigold">{c.kicker}</p>
+              <h3 class="mt-2 text-3xl font-bold leading-tight sm:text-4xl">{c.title}</h3>
+              <p class="mt-4 text-lg text-white/80">{c.text}</p>
+              <div class="mx-auto mt-8 w-[70%] max-w-[18rem] rounded-[2rem] border-[7px] border-[#061f1c] bg-[#061f1c] lg:hidden">
+                <Picture src={c.src} alt={c.alt} formats={['avif', 'webp']} widths={[300, 540]} sizes="70vw" loading="lazy" class="block w-full rounded-[1.5rem]" />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="hidden lg:block" aria-hidden="true">
+        <div class="sticky top-[12vh] rounded-[2.4rem] border-[9px] border-[#061f1c] bg-[#061f1c] shadow-[0_0_0_1px_rgb(255_255_255/0.12),0_40px_80px_-20px_rgb(0_0_0/0.7)]">
+          <div class="relative overflow-hidden rounded-[1.8rem]">
+            {chapters.map((c, i) => (
+              <Picture src={c.src} alt="" formats={['avif', 'webp']} widths={[360, 720]} sizes="22rem" loading="lazy" class={`tour-shot block w-full transition-opacity duration-500 ${i === 0 ? '' : 'absolute inset-0 opacity-0'}`} data-shot={i} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const shots = document.querySelectorAll<HTMLElement>('[data-shot]');
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const step = (e.target as HTMLElement).dataset.step;
+        shots.forEach((s) => s.classList.toggle('opacity-0', s.dataset.shot !== step));
+      }
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  document.querySelectorAll('.chapter').forEach((c) => io.observe(c));
+</script>

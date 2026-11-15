@@ -1,0 +1,52 @@
+---
+import CreditDemo from './CreditDemo.astro';
+
+const bands = [
+  { cls: 'badge-reliable', icon: '✓', label: 'Reliable', text: 'Usually pays on time.' },
+  { cls: 'badge-watch', icon: '!', label: 'Watch', text: 'Often pays late.' },
+  { cls: 'badge-risk', icon: '!!', label: 'High risk', text: 'Money overdue for a long time.' },
+  { cls: 'badge-new', icon: '•', label: 'New', text: 'Not enough history to say yet.' },
+];
+const points = [
+  { title: 'Learns from your own naya book', text: 'It looks at how often each customer paid late, how much is overdue and for how long. Nothing is guessed from outside your shop.' },
+  { title: 'Shows the reason, not just a label', text: 'Every badge comes with a plain reason, like “Paid 7 of the last 8 on time”, so you can see why.' },
+  { title: 'You always decide', text: 'A badge never blocks a sale. For a high-risk customer, PocketShop only asks you to confirm.' },
+  { title: 'Stays in your shop', text: 'Credit insight is never shared with banks, lenders or other shops.' },
+];
+---
+<section id="credit" class="on-light bg-shop-soft py-20 md:py-28" aria-labelledby="credit-title">
+  <div class="wrap grid gap-14 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-16">
+    <div>
+      <p class="eyebrow">03 · Credit insight</p>
+      <h2 id="credit-title" class="text-3xl font-bold text-shop sm:text-[2.8rem]">Know who <em>pays on time.</em></h2>
+      <p class="mt-5 max-w-xl text-lg text-ink sm:text-xl">
+        Right when you are about to give credit, PocketShop shows a simple badge for that customer, worked out from your shop’s own credit history.
+      </p>
+
+      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-3" aria-label="The four badges">
+        {bands.map((b) => (
+          <li class="flex items-center gap-2 text-[0.98rem] text-ink">
+            <span class={`badge ${b.cls} !text-sm`}><span aria-hidden="true">{b.icon}</span> {b.label}</span>
+            <span class="text-muted">{b.text}</span>
+          </li>
+        ))}
+      </ul>
+
+      <dl class="mt-10 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+        {points.map((p) => (
+          <div class="border-t-2 border-shop/20 pt-4">
+            <dt class="text-lg font-bold text-ink">{p.title}</dt>
+            <dd class="mt-1 text-muted">{p.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-10 max-w-xl text-lg text-ink">
+        <strong class="font-bold">Who to chase</strong> puts the overdue customers in order, by amount, days late and how likely they are to keep paying late. Send each one a reminder on WhatsApp.
+      </p>
+    </div>
+
+    <div class="mx-auto w-full max-w-[26rem] lg:pt-2">
+      <CreditDemo />
+    </div>
+  </div>
+</section>

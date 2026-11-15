@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+const { email, phone } = site.contact;
+const updated = '14 November 2026';
+---
+<Base title="Privacy notice | PocketShop" description="How PocketShop collects, uses and protects the details you give on the early access form.">
+  <Header home={false} />
+  <main id="main" class="on-light">
+    <article class="wrap max-w-3xl py-16 md:py-24">
+      <h1 class="text-4xl font-extrabold text-ink sm:text-5xl">Privacy notice</h1>
+      <p class="mt-3 text-muted">Last updated {updated}</p>
+
+      <div class="prose-notice mt-10 space-y-8 text-lg text-ink">
+        <section>
+          <h2>Who we are</h2>
+          <p>PocketShop is a product of Solurics (Pvt) Ltd, Sri Lanka. This website and the early access list are run by the PocketShop project team (SDGP group CS-69, Informatics Institute of Technology), working for Solurics.</p>
+        </section>
+        <section>
+          <h2>What we collect</h2>
+          <p>Only what you type into the early access form: your name, your shop’s name, your phone number, your town, and, if you choose, your email address and type of shop. We also record the date and time you joined.</p>
+          <p>This website does not use advertising cookies. We may count page visits with a privacy-friendly counter that does not use cookies or identify you.</p>
+        </section>
+        <section>
+          <h2>Why we collect it</h2>
+          <p>To contact you about trying PocketShop in your shop, and to understand which kinds of shops are interested. We collect it only with your consent, which you give by ticking the box on the form.</p>
+        </section>
+        <section>
+          <h2>Where it is kept and who can see it</h2>
+          <p>Your details are stored in a secure database hosted by Supabase. Only the PocketShop team can read them. We do not sell or share them with anyone else, and we never use them for advertising.</p>
+        </section>
+        <section>
+          <h2>How long we keep it</h2>
+          <p>Until PocketShop’s early access period ends, and no longer than 12 months after you join, unless you become a PocketShop customer.</p>
+        </section>
+        <section>
+          <h2>Your rights</h2>
+          <p>You can ask us at any time to see, correct or delete your details, or to stop contacting you. We will do it within 14 days. Under Sri Lanka’s Personal Data Protection Act, No. 9 of 2022, you can also complain to the Data Protection Authority of Sri Lanka.</p>
+        </section>
+        <section>
+          <h2>Contact</h2>
+          <p>
+            {email || phone ? (
+              <>Write to {email && <a href={`mailto:${email}`}>{email}</a>}{email && phone && ' or call '}{phone && <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a>}.</>
+            ) : (
+              <>Contact the PocketShop team using the details at the bottom of this page.</>
+            )}
+          </p>
+        </section>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .prose-notice :global(h2) {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-shop);
+    margin-bottom: 0.5rem;
+  }
+  .prose-notice :global(p + p) {
+    margin-top: 0.75rem;
+  }
+  .prose-notice :global(a) {
+    color: var(--color-shop);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

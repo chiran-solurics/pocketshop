@@ -1,0 +1,167 @@
+---
+// "No signal? Keep selling.": switch the signal off, ring up sales, switch it back on
+// and watch the saved sales sync. Mirrors the app's outbox: sales are saved on the
+// phone first with their own bill number, then sent when the connection returns.
+---
+<div class="offline-demo grid items-center gap-10 rounded-[1.5rem] bg-shop-soft p-6 sm:p-10 lg:grid-cols-[1fr_22rem] lg:gap-16" data-offline-demo>
+  <div>
+    <p class="text-sm font-bold uppercase tracking-[0.14em] text-shop">Try it</p>
+    <h3 class="mt-2 text-2xl font-bold text-ink sm:text-3xl">No signal? Keep selling.</h3>
+    <p class="mt-3 max-w-lg text-lg text-muted">
+      Sales are saved on the phone first, each with its own bill number, and sent when the connection comes back. Turn the signal off, ring up a sale or two, then turn it back on.
+    </p>
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <button type="button" role="switch" aria-checked="true" class="od-switch inline-flex min-h-12 items-center gap-3 rounded-xl bg-white px-4 font-bold text-ink shadow-sm" data-signal>
+        <span class="od-track" aria-hidden="true"><span class="od-thumb"></span></span>
+        Signal
+      </button>
+      <button type="button" class="btn btn-dark" data-sell>Ring up a sale</button>
+    </div>
+  </div>
+
+  <div class="mx-auto w-full max-w-[22rem] overflow-hidden rounded-[1.8rem] border-[0.4rem] border-[#0a1f1c] bg-[#f5f6f4] shadow-[0_1.4em_2.8em_-1.2em_rgb(10_31_28/0.5)]">
+    <div class="flex items-center justify-between bg-shop px-5 py-4 text-white">
+      <span class="text-lg font-bold">Today’s sales</span>
+      <span class="od-chip rounded-full px-2.5 py-0.5 text-xs font-bold" data-chip>Online</span>
+    </div>
+    <p class="od-banner hidden bg-marigold-soft px-5 py-2 text-[0.85rem] font-semibold text-watch-text" data-banner></p>
+    <ul class="min-h-[15.5rem] space-y-2 p-3" data-list>
+      <li class="od-row flex items-center gap-3 rounded-xl bg-white px-3 py-2.5">
+        <span class="min-w-0 flex-1">
+          <span class="block text-[0.9rem] font-bold text-ink">B-00042 · Sugar 1kg</span>
+          <span class="od-state block text-[0.78rem] font-semibold text-reliable-text">✓ Synced</span>
+        </span>
+        <span class="text-[0.9rem] font-bold text-ink">LKR 290</span>
+      </li>
+    </ul>
+  </div>
+  <p class="sr-only" aria-live="polite" data-status></p>
+</div>
+
+<style>
+  .od-track {
+    position: relative;
+    width: 2.6rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: #9aa6a3;
+    transition: background-color 150ms;
+  }
+  .od-thumb {
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    background: #fff;
+    transition: transform 150ms;
+  }
+  .od-switch[aria-checked='true'] .od-track {
+    background: var(--color-reliable);
+  }
+  .od-switch[aria-checked='true'] .od-thumb {
+    transform: translateX(1.1rem);
+  }
+  .od-chip {
+    background: var(--color-reliable-soft);
+    color: var(--color-reliable-text);
+  }
+  .od-chip.is-off {
+    background: var(--color-watch-soft);
+    color: var(--color-watch-text);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.od-row.is-new) {
+      animation: od-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+  }
+  @keyframes od-in {
+    from {
+      clip-path: inset(0 100% 0 0 round 0.75rem);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 0.75rem);
+    }
+  }
+</style>
+
+<script>
+  const items: [string, number][] = [
+    ['Dhal 500g', 185],
+    ['Milk powder 400g', 1050],
+    ['Bread', 160],
+    ['Eggs x10', 520],
+    ['Biscuits', 80],
+    ['Soap', 140],
+  ];
+  document.querySelectorAll<HTMLElement>('[data-offline-demo]').forEach((root) => {
+    const signal = root.querySelector<HTMLButtonElement>('[data-signal]')!;
+    const sell = root.querySelector<HTMLButtonElement>('[data-sell]')!;
+    const chip = root.querySelector<HTMLElement>('[data-chip]')!;
+    const banner = root.querySelector<HTMLElement>('[data-banner]')!;
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    let online = true;
+    let bill = 42;
+    let n = 0;
+    const pending: HTMLElement[] = [];
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const setState = (row: HTMLElement, text: string, cls: string) => {
+      const s = row.querySelector<HTMLElement>('.od-state')!;
+      s.textContent = text;
+      s.className = `od-state block text-[0.78rem] font-semibold ${cls}`;
+    };
+    const showBanner = () => {
+      banner.classList.toggle('hidden', online || pending.length === 0);
+      banner.textContent = `Offline. ${pending.length} ${pending.length === 1 ? 'sale' : 'sales'} saved on this phone, will sync.`;
+    };
+
+    const syncAll = async () => {
+      const done = pending.length;
+      while (online && pending.length) {
+        const row = pending[0];
+        setState(row, '↻ Syncing…', 'text-muted');
+        await wait(550);
+        if (!online) {
+          setState(row, '◷ Saved on phone', 'text-watch-text');
+          break;
+        }
+        pending.shift();
+        setState(row, '✓ Synced', 'text-reliable-text');
+      }
+      if (online && done) status.textContent = `Back online. ${done} ${done === 1 ? 'sale' : 'sales'} synced.`;
+    };
+
+    signal.addEventListener('click', () => {
+      online = !online;
+      signal.setAttribute('aria-checked', String(online));
+      chip.textContent = online ? 'Online' : 'Offline';
+      chip.classList.toggle('is-off', !online);
+      showBanner();
+      if (online) syncAll();
+      else status.textContent = 'Signal off. Sales will be saved on the phone.';
+    });
+
+    sell.addEventListener('click', () => {
+      bill += 1;
+      const [name, price] = items[n++ % items.length];
+      const num = `B-${String(bill).padStart(5, '0')}`;
+      const row = list.firstElementChild!.cloneNode(true) as HTMLElement;
+      row.classList.add('is-new');
+      row.querySelector(':scope > span > span')!.textContent = `${num} · ${name}`;
+      (row.lastElementChild as HTMLElement).textContent = `LKR ${price.toLocaleString('en-US')}`;
+      list.prepend(row);
+      while (list.children.length > 4) list.lastElementChild!.remove();
+      if (online) {
+        setState(row, '✓ Synced', 'text-reliable-text');
+        status.textContent = `Sale ${num} saved and synced.`;
+      } else {
+        setState(row, '◷ Saved on phone', 'text-watch-text');
+        pending.push(row);
+        showBanner();
+        status.textContent = `Sale ${num} saved on this phone.`;
+      }
+    });
+  });
+</script>

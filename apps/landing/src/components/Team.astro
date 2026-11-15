@@ -1,0 +1,33 @@
+---
+import { team, supervisor } from '../data/site';
+const initials = (n: string) => n.split(' ').filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
+---
+<section id="team" class="on-light py-20 md:py-28" aria-labelledby="team-title">
+  <div class="wrap">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <div>
+        <p class="eyebrow">06 · The team</p>
+    <h2 id="team-title" class="text-3xl font-bold text-ink sm:text-[2.6rem]">The team behind <em>PocketShop.</em></h2>
+        <p class="mt-5 max-w-lg text-lg text-muted">
+          We are SDGP group CS-69, five students at the Informatics Institute of Technology (IIT), Sri Lanka, studying for a University of Westminster degree. We are building PocketShop for Solurics (Pvt) Ltd, after visiting shops and asking owners how they keep their books.
+        </p>
+      </div>
+      <div>
+        <ul class="divide-y divide-line border-y border-line">
+          {team.map((m) => (
+            <li class="flex items-center gap-4 py-4">
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-shop text-base font-bold text-white" aria-hidden="true">{initials(m.name)}</span>
+              <div>
+                <p class="text-lg font-bold text-ink">{m.name}</p>
+                <p class="text-muted">{m.role}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 text-muted">
+          Supervised by <span class="font-semibold text-ink">{supervisor.name}</span>. Commissioned by <span class="font-semibold text-ink">Solurics (Pvt) Ltd</span>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
