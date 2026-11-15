@@ -1,0 +1,110 @@
+---
+import { Picture } from 'astro:assets';
+import photo from '../../assets/field/diary-spread.jpg';
+// Field-notes hero: a real naya book from a shop visit behind the app.
+// The hero's one moment: entries in a paper naya book are ticked off
+// and arrive in the app as rows with a risk badge.
+const entries = [
+  { date: '6/11', name: 'Mr. Sunil', amount: '1,200', initial: 'S', band: 'reliable', label: 'Reliable', reason: 'Paid 7 of the last 8 on time', owes: '1,200' },
+  { date: '7/11', name: 'Priya Stores', amount: '2,150', initial: 'P', band: 'watch', label: 'Watch', reason: 'Paid late 3 of the last 5', owes: '12,750' },
+  { date: '8/11', name: 'Suresh (lorry)', amount: '3,200', initial: 'S', band: 'risk', label: 'High risk', reason: '3,200 overdue for 45 days', owes: '5,600' },
+  { date: '9/11', name: 'Sumana', amount: '450', initial: 'S', band: 'new', label: 'New', reason: 'Not enough history yet', owes: '450' },
+];
+const bandIcon: Record<string, string> = { reliable: '✓', watch: '!', risk: '!!', new: '•' };
+---
+<section class="relative isolate overflow-hidden bg-shop-deep text-white" aria-labelledby="hero-title">
+  <Picture src={photo} alt="" formats={['avif', 'webp']} widths={[800, 1400, 2000]} sizes="100vw" loading="eager" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover" />
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(10_53_48/0.97)_0%,rgb(10_53_48/0.92)_45%,rgb(10_53_48/0.55)_100%)]"></div>
+  <div class="wrap grid items-center gap-12 pb-16 pt-12 md:pb-20 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pb-24 lg:pt-20">
+    <div class="max-w-xl">
+      <p class="mb-5 inline-flex rounded-full bg-marigold px-3.5 py-1 text-sm font-semibold text-shop-deep">
+        Made for small shops in Sri Lanka
+      </p>
+      <h1 id="hero-title" class="text-[2.6rem] font-extrabold leading-[1.02] sm:text-6xl lg:text-[4.1rem]">
+        Your shop books, in your pocket.
+      </h1>
+      <p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-white/90 sm:text-xl">
+        Sales, stock, the naya book and suppliers in one simple app. It works offline at a busy counter, in Sinhala, Tamil and English.
+      </p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="#early-access" class="btn btn-primary text-lg">Get early access</a>
+        <a href="#how" class="btn btn-ghost text-lg">See how it works</a>
+      </div>
+      <p class="mt-8 max-w-md text-[0.95rem] text-white/80">
+        Shaped with the owners of six shops we visited. Commissioned by Solurics (Pvt) Ltd.
+      </p>
+      <p class="mt-10 flex max-w-sm items-start gap-2 font-hand text-[1.05rem] leading-snug text-marigold">
+        <svg class="mt-1 size-4 shrink-0" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Behind this page: a real naya book from a shop we visited in October 2026. Names blurred.
+      </p>
+    </div>
+
+    <div
+      class="hero-visual relative mx-auto w-full max-w-[36rem]"
+      role="img"
+      aria-label="The PocketShop naya book on a phone: four customers, each with a badge: Reliable, Watch, High risk and New."
+    >
+      <!-- Phone -->
+      <div aria-hidden="true" class="phone relative mx-auto w-[70%] max-w-[22rem] lg:mr-0 rounded-[2.2em] border-[0.55em] border-[#0a1f1c] bg-[#0a1f1c] shadow-[0_1.6em_3em_-0.8em_rgb(0_0_0/0.55)]">
+        <div class="overflow-hidden rounded-[1.7em] bg-[#f5f6f4] text-ink">
+          <div class="bg-shop px-[1.1em] pb-[1em] pt-[0.7em] text-white">
+            <div class="flex justify-between text-[0.62em] font-semibold"><span>9:41</span><span>●●● ▮</span></div>
+            <div class="mt-[0.7em] text-[1.15em] font-bold leading-tight">Naya book</div>
+            <div class="text-[0.7em] text-white/80">42 customers owe LKR 186,400</div>
+          </div>
+          <ul class="space-y-[0.5em] p-[0.7em]">
+            {entries.map((e, i) => (
+              <li class="row flex items-start gap-[0.6em] rounded-[0.7em] bg-white p-[0.65em] shadow-[0_1px_0_rgb(0_0_0/0.06)]" style={`--i:${i}`}>
+                <span class="grid size-[2em] shrink-0 place-items-center rounded-full bg-shop-soft text-[0.8em] font-bold text-shop">{e.initial}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-baseline justify-between gap-[0.4em]">
+                    <span class="truncate text-[0.8em] font-bold">{e.name}</span>
+                    <span class="shrink-0 text-[0.72em] font-bold">LKR {e.owes}</span>
+                  </span>
+                  <span class={`badge badge-${e.band} mt-[0.3em] !text-[0.62em]`}>{bandIcon[e.band]} {e.label}</span>
+                  <span class="mt-[0.2em] block truncate text-[0.62em] text-muted">{e.reason}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div class="flex items-end justify-around border-t border-line bg-white px-[0.4em] pb-[0.6em] pt-[0.45em] text-[0.58em] text-muted">
+            <span>Home</span><span class="font-bold text-shop">Naya</span>
+            <span class="-mt-[1.6em] grid size-[3.2em] place-items-center rounded-full bg-marigold font-bold text-shop-deep">Sell</span>
+            <span>Stock</span><span>More</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-visual {
+    /* Everything inside is sized in em, so the whole picture scales with the screen. */
+    font-size: clamp(11px, 3.6vw, 16px);
+  }
+  @media (min-width: 64rem) {
+    .hero-visual {
+      font-size: clamp(13px, 1.15vw, 16px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .row {
+      /* Revealed with a wipe, not a fade, so text contrast is always full. */
+      clip-path: inset(0 100% 0 0 round 0.7em);
+      animation: arrive 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      animation-delay: calc(0.95s + var(--i) * 0.5s);
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes arrive {
+    to {
+      clip-path: inset(0 0 0 0 round 0.7em);
+    }
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import Screen from '../Screen.astro';
+import sell from '../../assets/screens/03-sell-items.png';
+import credit from '../../assets/screens/05-credit-sale.png';
+import dashboard from '../../assets/screens/02-dashboard.png';
+
+const steps = [
+  { tag: 'Owner, once', title: 'Add your items', text: 'Type names and prices once. Put what you sell most on the favourites grid.', screen: sell, alt: 'New sale screen with a search box and a favourites grid of items and prices.' },
+  { tag: 'Owner or assistant, all day', title: 'Sell at the counter', text: 'Ring up a sale in seconds. Take cash, or give credit with the customer’s badge in front of you. Works with no signal.', screen: credit, alt: 'Give on credit screen showing customers with Reliable, High risk and New badges.' },
+  { tag: 'Owner, every morning', title: 'See your day', text: 'One home screen shows sales, who owes you, what is running low and what to pay this week.', screen: dashboard, alt: 'Home screen with today’s sales, naya owed, profit and a list of things needing attention.' },
+];
+---
+<section id="how" class="on-light border-t border-line bg-white py-20 md:py-28" aria-labelledby="how-title">
+  <div class="wrap">
+    <h2 id="how-title" class="max-w-3xl text-3xl font-bold text-ink sm:text-[2.8rem]">How it works in a shop</h2>
+    <p class="mt-4 max-w-2xl text-lg text-muted sm:text-xl">Set it up in an afternoon, then use it between customers.</p>
+    <ol class="mt-12 grid gap-6 lg:grid-cols-3">
+      {steps.map((s, i) => (
+        <li class="flex flex-col rounded-2xl border border-line bg-page p-6 sm:p-7">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-4xl font-extrabold tabular-nums text-marigold" aria-hidden="true">0{i + 1}</span>
+            <span class="rounded-full bg-shop-soft px-3 py-1 text-sm font-semibold text-shop">{s.tag}</span>
+          </div>
+          <h3 class="mt-5 text-2xl font-bold text-ink"><span class="sr-only">Step {i + 1}: </span>{s.title}</h3>
+          <p class="mt-2 text-muted">{s.text}</p>
+          <div class="mt-8 flex flex-1 items-end justify-center overflow-hidden">
+            <Screen src={s.screen} alt={s.alt} class="-mb-24 w-[62%] max-w-[13rem]" />
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

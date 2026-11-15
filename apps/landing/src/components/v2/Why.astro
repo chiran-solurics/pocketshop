@@ -1,0 +1,37 @@
+---
+import { Picture } from 'astro:assets';
+import ledger from '../../assets/field/ledger.jpg';
+import creditList from '../../assets/field/credit-list.jpg';
+import diaryPage from '../../assets/field/diary-page.jpg';
+import notes from '../../assets/field/notes.jpg';
+
+const finds = [
+  { photo: diaryPage, title: 'Credit lives in an old diary', text: 'Names, amounts and dates written over printed diary pages. When the diary is lost or gets wet, so is the money.', alt: 'An old printed diary used as a naya book, filled with handwritten credit entries.' },
+  { photo: creditList, title: 'Payments are ticked by hand', text: 'Each settled amount gets a tick. Nobody can see at a glance who is late, or by how much.', alt: 'A handwritten list of dated amounts, some ticked off as paid.' },
+  { photo: ledger, title: 'Takings are added up by hand', text: 'Columns of daily totals, summed with a calculator at the end of the month.', alt: 'A ruled ledger with columns of daily sales totals written by hand.' },
+  { photo: notes, title: 'Notes end up everywhere', text: 'Reminders, part payments and promises are squeezed into the margins of other books.', alt: 'A notebook page with mixed notes, part payments and amounts in the margins.' },
+];
+---
+<section class="on-light py-20 md:py-28" aria-labelledby="why-title">
+  <div class="wrap">
+    <p class="font-hand text-xl text-shop">From our shop visits, October 2026</p>
+    <h2 id="why-title" class="mt-2 max-w-3xl text-3xl font-bold text-ink sm:text-[2.8rem]">
+      A shop’s money shouldn’t depend on a torn diary
+    </h2>
+    <p class="mt-4 max-w-2xl text-lg text-muted sm:text-xl">
+      We visited six shops and photographed how they keep their books today. These are their real pages, with customers’ names blurred.
+    </p>
+
+    <ul class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      {finds.map((f, i) => (
+        <li>
+          <figure class={`bg-white p-2.5 pb-3 shadow-[0_14px_30px_-16px_rgb(10_31_28/0.45)] ${['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2'][i]}`}>
+            <Picture src={f.photo} alt={f.alt} formats={['avif', 'webp']} widths={[320, 520, 760]} sizes="(min-width: 64rem) 17rem, (min-width: 40rem) 45vw, 90vw" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+          </figure>
+          <h3 class="mt-6 text-xl font-bold text-ink">{f.title}</h3>
+          <p class="mt-1.5 text-muted">{f.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

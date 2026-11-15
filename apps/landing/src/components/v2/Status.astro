@@ -1,0 +1,27 @@
+---
+const stages = [
+  { when: 'Now', period: 'Nov 2026', title: 'Listening and designing', items: ['Visited six shops to see how they keep their books', 'Requirements agreed with Solurics', 'Clickable prototype of every screen', 'First database with each shop’s data kept apart'], current: true },
+  { when: 'Next', period: 'Dec 2026 to Jan 2027', title: 'The counter and the naya book', items: ['Counter sales, bills on WhatsApp and the naya book', 'Stock and low-stock alerts', 'Selling with no signal', 'Trial in two shops from mid-January'] },
+  { when: 'Later', period: 'Feb to Mar 2027', title: 'Credit insight and reports', items: ['Risk badges and Who to chase', 'Suppliers, cheques and sell-by alerts', 'Monthly profit report', 'Ready for more shops by 20 March 2027'] },
+];
+---
+<section id="status" class="on-light bg-shop-soft py-20 md:py-28" aria-labelledby="status-title">
+  <div class="wrap">
+    <h2 id="status-title" class="text-3xl font-bold text-shop sm:text-[2.8rem]">Where we are today</h2>
+    <ol class="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-8">
+      {stages.map((s) => (
+        <li class={`relative border-t-4 pt-6 ${s.current ? 'border-marigold' : 'border-shop/25'}`}>
+          <p class="flex items-baseline gap-3">
+            <span class="text-2xl font-extrabold text-ink">{s.when}</span>
+            <span class="text-muted">{s.period}</span>
+            {s.current && <span class="ml-auto rounded-full bg-marigold px-2.5 py-0.5 text-sm font-semibold text-shop-deep">We are here</span>}
+          </p>
+          <h3 class="mt-2 text-lg font-bold text-shop">{s.title}</h3>
+          <ul class="mt-3 space-y-2 text-ink">
+            {s.items.map((it) => <li class="flex gap-2.5"><span aria-hidden="true" class="mt-2.5 size-1.5 shrink-0 rounded-full bg-shop/50"></span>{it}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

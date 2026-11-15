@@ -1,0 +1,35 @@
+---
+// Design direction "Field notes" (draft for review). Not linked from the site.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import HeroV2 from '../components/v2/HeroV2.astro';
+import Why from '../components/v2/Why.astro';
+import PhotoBreak from '../components/v2/PhotoBreak.astro';
+import Features from '../components/Features.astro';
+import Credit from '../components/Credit.astro';
+import Steps from '../components/v2/Steps.astro';
+import Counter from '../components/Counter.astro';
+import Status from '../components/v2/Status.astro';
+import Team from '../components/Team.astro';
+import EarlyAccess from '../components/EarlyAccess.astro';
+import Footer from '../components/Footer.astro';
+import ledger from '../assets/field/ledger.jpg';
+import diaryPage from '../assets/field/diary-page.jpg';
+---
+<Base noindex>
+  <Header />
+  <main id="main">
+    <HeroV2 />
+    <Why />
+    <Steps />
+    <PhotoBreak src={ledger} alt="A shop’s handwritten sales ledger, blurred." caption="Every shop we visited kept several separate books. PocketShop puts them in one place." position="center 40%" />
+    <Features />
+    <Credit />
+    <Counter />
+    <Status />
+    <PhotoBreak src={diaryPage} alt="A diary used as a naya book, blurred." caption="Built with the shop owners who showed us these books." position="center 30%" />
+    <Team />
+    <EarlyAccess />
+  </main>
+  <Footer />
+</Base>
