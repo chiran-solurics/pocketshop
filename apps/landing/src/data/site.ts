@@ -3,7 +3,7 @@
 
 export const site = {
   name: 'PocketShop',
-  title: 'PocketShop: your shop books, in your pocket',
+  title: 'PocketShop: your shop, in your pocket',
   description:
     'Sales, stock, the naya book and suppliers in one simple app for small shops in Sri Lanka. Works offline at a busy counter, in Sinhala, Tamil and English.',
   contact: {

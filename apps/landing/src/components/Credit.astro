@@ -1,7 +1,5 @@
 ---
-import Screen from './Screen.astro';
-import creditSale from '../assets/screens/05-credit-sale.png';
-import chase from '../assets/screens/10-who-to-chase.png';
+import CreditDemo from './CreditDemo.astro';
 
 const bands = [
   { cls: 'badge-reliable', icon: '✓', label: 'Reliable', text: 'Usually pays on time.' },
@@ -19,8 +17,8 @@ const points = [
 <section id="credit" class="on-light bg-shop-soft py-20 md:py-28" aria-labelledby="credit-title">
   <div class="wrap grid gap-14 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-16">
     <div>
-      <p class="mb-4 inline-flex rounded-full bg-shop px-3.5 py-1 text-sm font-semibold text-white">The smart part</p>
-      <h2 id="credit-title" class="text-3xl font-bold text-shop sm:text-[2.8rem]">Know who pays on time</h2>
+      <p class="eyebrow">03 · Credit insight</p>
+      <h2 id="credit-title" class="text-3xl font-bold text-shop sm:text-[2.8rem]">Know who <em>pays on time.</em></h2>
       <p class="mt-5 max-w-xl text-lg text-ink sm:text-xl">
         Right when you are about to give credit, PocketShop shows a simple badge for that customer, worked out from your shop’s own credit history.
       </p>
@@ -47,15 +45,8 @@ const points = [
       </p>
     </div>
 
-    <div class="relative mx-auto flex w-full max-w-[30rem] items-start justify-center gap-4 sm:gap-6 lg:pt-10">
-      <figure class="w-1/2">
-        <Screen src={creditSale} alt="Give on credit screen: Mr. Sunil marked Reliable, paid 7 of the last 8 on time; Suresh (lorry) marked High risk, LKR 3,200 overdue for 45 days; Sumana marked New." />
-        <figcaption class="mt-3 text-center text-[0.95rem] font-semibold text-ink">Giving credit</figcaption>
-      </figure>
-      <figure class="mt-16 w-1/2">
-        <Screen src={chase} alt="Who to chase screen: nine overdue customers ranked, starting with Suresh (lorry) LKR 3,200 overdue 45 days, each with a Remind button." />
-        <figcaption class="mt-3 text-center text-[0.95rem] font-semibold text-ink">Who to chase</figcaption>
-      </figure>
+    <div class="mx-auto w-full max-w-[26rem] lg:pt-2">
+      <CreditDemo />
     </div>
   </div>
 </section>

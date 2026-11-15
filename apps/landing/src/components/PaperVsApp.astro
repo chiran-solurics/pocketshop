@@ -1,0 +1,125 @@
+---
+// Drag to compare: the same five customers in a paper naya book (left)
+// and in PocketShop (right). A native range input drives it, so it works
+// with a keyboard and screen readers. Everything is sized in em.
+const rows = [
+  { name: 'Mr. Sunil', paper: '1,200', scrawl: '', initial: 'S', band: 'reliable', icon: '✓', label: 'Reliable', owes: '1,200', due: 'Due 30 Nov' },
+  { name: 'Priya Stores', paper: '12,750', scrawl: '??', initial: 'P', band: 'watch', icon: '!', label: 'Watch', owes: '12,750', due: 'Due today' },
+  { name: 'Suresh (lorry)', paper: '3,200', scrawl: 'ask him!!', initial: 'S', band: 'risk', icon: '!!', label: 'High risk', owes: '5,600', due: '45 days overdue' },
+  { name: 'Sumana', paper: '450', scrawl: '', initial: 'S', band: 'new', icon: '•', label: 'New', owes: '450', due: 'Due 4 Dec' },
+  { name: 'Kamal (Mason)', paper: '8,900', scrawl: 'paid 2000?', initial: 'K', band: 'watch', icon: '!', label: 'Watch', owes: '8,900', due: '12 days overdue' },
+];
+---
+<figure class="pva" aria-labelledby="pva-caption">
+  <div class="pva-stage relative mx-auto max-w-[52rem] select-none overflow-hidden rounded-[1em] shadow-[0_1.4em_2.8em_-1.4em_rgb(10_31_28/0.5)]" style="--pos: 50%" data-pva>
+    <!-- Today: paper -->
+    <div class="ruled relative pb-[1.5em] font-hand text-pen" aria-hidden="true">
+      <div class="flex h-[3.5em] items-end justify-between pb-[0.35em] pl-[4em] pr-[1.5em] font-bold">
+        <span class="text-[1.4em]">Naya book</span><span class="text-[1.05em]">Nov</span>
+      </div>
+      <ul>
+        {rows.map((r, i) => (
+          <li class="relative flex h-[2em] items-end gap-[0.8em] pb-[0.2em] pl-[4em] pr-[1.5em] leading-none">
+            <span class={`w-[7.4em] shrink-0 text-[1.15em] ${i === 2 ? 'smudge' : ''}`}>{r.name}</span>
+            <span class={`text-[1.15em] ${i === 4 ? 'line-through decoration-2' : ''}`}>{r.paper}</span>
+            {r.scrawl && <span class="rotate-[-4deg] text-[0.95em] text-margin">{r.scrawl}</span>}
+          </li>
+        ))}
+        <li class="flex h-[2em] items-end pb-[0.2em] pl-[4em] pr-[1.5em] leading-none"><span class="text-[1.1em]">Total = ???</span></li>
+        <li class="h-[2em]"></li>
+      </ul>
+      <span class="stain" aria-hidden="true"></span>
+    </div>
+
+    <!-- With PocketShop: app -->
+    <div class="pva-app absolute inset-0 bg-[#f5f6f4] text-ink" aria-hidden="true">
+      <div class="flex h-[3.5em] items-center justify-between bg-shop px-[1.4em] text-white">
+        <span class="text-[1.15em] font-bold">Naya book</span>
+        <span class="text-[0.85em] text-white/85">5 customers owe <b class="text-white">LKR 28,900</b></span>
+      </div>
+      <ul class="space-y-[0.35em] px-[0.9em] pt-[0.5em]">
+        {rows.map((r) => (
+          <li class="flex h-[2.2em] items-center gap-[0.7em] rounded-[0.5em] bg-white px-[0.6em]">
+            <span class="grid size-[1.6em] shrink-0 place-items-center rounded-full bg-shop-soft text-[0.8em] font-bold text-shop">{r.initial}</span>
+            <span class="min-w-0 flex-1 truncate text-[0.9em] font-bold">{r.name}</span>
+            <span class={`badge badge-${r.band} !text-[0.7em]`}>{r.icon} {r.label}</span>
+            <span class={`hidden w-[8.5em] text-right text-[0.75em] sm:inline ${r.due.includes('overdue') ? 'font-semibold text-risk-text' : 'text-muted'}`}>{r.due}</span>
+            <span class="w-[5.6em] text-right text-[0.9em] font-bold">LKR {r.owes}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="pva-handle pointer-events-none absolute inset-y-0 w-[3px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgb(10_31_28/0.25)]" aria-hidden="true">
+      <span class="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-marigold text-shop-deep shadow-lg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 3 12l6 6M15 6l6 6-6 6" /></svg>
+      </span>
+    </div>
+    <span class="pva-tag left-[0.8em] bg-white/95 text-pen" aria-hidden="true">Today</span>
+    <span class="pva-tag right-[0.8em] bg-shop text-white" aria-hidden="true">With PocketShop</span>
+
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      value="50"
+      class="pva-range absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+      aria-label="Compare the paper naya book with PocketShop"
+      aria-valuetext="Half paper, half app"
+      data-pva-range
+    />
+  </div>
+  <figcaption id="pva-caption" class="mt-4 text-center text-[0.98rem] text-muted">
+    Drag the handle. The paper book loses track of who owes what. PocketShop shows every balance, due date and risk badge.
+  </figcaption>
+</figure>
+
+<style>
+  .pva-stage {
+    font-size: clamp(10px, 2.7vw, 17px);
+  }
+  .pva-app {
+    clip-path: inset(0 0 0 var(--pos));
+  }
+  .pva-handle {
+    left: var(--pos);
+  }
+  .pva-tag {
+    position: absolute;
+    bottom: 0.8em;
+    border-radius: 999px;
+    padding: 0.2em 0.8em;
+    font-family: var(--font-sans);
+    font-size: 0.8em;
+    font-weight: 700;
+  }
+  .pva-stage:has(.pva-range:focus-visible) .pva-handle span {
+    outline: 3px solid var(--color-shop);
+    outline-offset: 3px;
+  }
+  .smudge {
+    filter: blur(0.6px);
+  }
+  .stain {
+    position: absolute;
+    right: 18%;
+    bottom: 12%;
+    width: 6em;
+    height: 6em;
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 55%, rgb(150 110 60 / 0.22) 58%, rgb(150 110 60 / 0.08) 66%, transparent 70%);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pva]').forEach((stage) => {
+    const range = stage.querySelector<HTMLInputElement>('[data-pva-range]')!;
+    const update = () => {
+      const v = Number(range.value);
+      stage.style.setProperty('--pos', `${v}%`);
+      range.setAttribute('aria-valuetext', v < 15 ? 'Mostly the app' : v > 85 ? 'Mostly the paper book' : v === 50 ? 'Half paper, half app' : `${v}% paper book`);
+    };
+    range.addEventListener('input', update);
+  });
+</script>

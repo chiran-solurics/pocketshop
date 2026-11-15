@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: 'Schibsted Grotesk Variable', 'Noto Sans Sinhala', 'Noto Sans Tamil', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Playfair Display Variable', Georgia, serif;
   --font-hand: 'Kalam', 'Segoe Print', cursive;
   --font-si: 'Noto Sans Sinhala', 'Schibsted Grotesk Variable', sans-serif;
   --font-ta: 'Noto Sans Tamil', 'Schibsted Grotesk Variable', sans-serif;
@@ -59,6 +60,19 @@
     text-wrap: balance;
     line-height: 1.1;
     letter-spacing: -0.02em;
+  }
+  /* The italic serif accent at the end of each heading. */
+  h1 em,
+  h2 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-shop);
+  }
+  .on-dark h1 em,
+  .on-dark h2 em {
+    color: var(--color-marigold);
   }
   p {
     text-wrap: pretty;
@@ -165,6 +179,20 @@
   .badge-new {
     background: var(--color-new-soft);
     color: var(--color-new);
+  }
+
+  /* Numbered section label above each heading, e.g. "01 · The problem". */
+  .eyebrow {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-shop);
+  }
+  .on-dark .eyebrow {
+    color: var(--color-marigold);
   }
 
   .field {

@@ -46,7 +46,7 @@ for (const p of pages) {
   }
 
   for (const m of html.matchAll(/<img\b[^>]*>/g)) {
-    if (!/\salt="/.test(m[0])) errors.push(`${rel}: image without alt text: ${m[0].slice(0, 80)}`);
+    if (!/\salt(=|[\s>/])/.test(m[0])) errors.push(`${rel}: image without alt text: ${m[0].slice(0, 80)}`);
   }
   for (const [label, re] of [
     ['title', /<title>[^<]+<\/title>/],

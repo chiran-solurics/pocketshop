@@ -1,4 +1,5 @@
 ---
+import PaperVsApp from './PaperVsApp.astro';
 // The paper books a shop keeps today, drawn as exercise-book covers.
 const books = [
   { label: 'Naya', cover: 'bg-[#2f5d9e]', text: 'Credit gets forgotten, and years of records can be lost to one wet or torn book.' },
@@ -11,8 +12,9 @@ const touches = ['the bill', 'the stock', "the customer's naya", "the month's pr
 ---
 <section class="on-light py-20 md:py-28" aria-labelledby="problem-title">
   <div class="wrap">
+    <p class="eyebrow">01 · The problem</p>
     <h2 id="problem-title" class="max-w-4xl text-3xl font-bold text-ink sm:text-[2.6rem]">
-      One book for credit. One for bills. One for suppliers.
+      One book for credit. One for bills. <em>One for suppliers.</em>
     </h2>
     <p class="mt-4 max-w-2xl text-lg text-muted sm:text-xl">
       Most small shops in Sri Lanka still run on paper. It works, barely.
@@ -29,6 +31,10 @@ const touches = ['the bill', 'the stock', "the customer's naya", "the month's pr
         </li>
       ))}
     </ul>
+
+    <div class="mt-20">
+      <PaperVsApp />
+    </div>
 
     <div class="mt-20 grid gap-10 border-t border-line pt-12 lg:grid-cols-2 lg:gap-16">
       <p class="text-2xl font-semibold leading-snug text-ink sm:text-3xl">
