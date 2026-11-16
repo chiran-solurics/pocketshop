@@ -55,7 +55,9 @@ export async function submitWaitlist(url: string, key: string, entry: WaitlistEn
       method: 'POST',
       headers: {
         apikey: key,
-        Authorization: `Bearer ${key}`,
+        // New publishable keys (sb_publishable_...) are not JWTs and go on the apikey header only.
+        // A legacy anon key is a JWT and is also sent as a Bearer token.
+        ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
         'Content-Type': 'application/json',
         Prefer: 'return=minimal',
       },
