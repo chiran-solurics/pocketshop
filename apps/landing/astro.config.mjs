@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// SITE_URL is the live address, for example https://getpocketshop.com.
+// SITE_URL is the live address, for example https://pocketshop.lk.
 // It is used for the canonical link, the social preview image and the sitemap.
 const site = process.env.SITE_URL ?? 'https://pocketshop.example';
 

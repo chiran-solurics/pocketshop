@@ -38,18 +38,18 @@ To turn it on for the cloud project:
 2. In the Supabase dashboard, open **Project Settings > API Keys** and copy the **publishable** key.
 3. Put it in `PUBLIC_SUPABASE_ANON_KEY` in the host's environment variables (below).
 
-## Hosting on Cloudflare (own .com with HTTPS)
+## Hosting on Cloudflare (pocketshop.lk with HTTPS)
 
 CW1 needs our own .com or .lk over HTTPS. A free subdomain caps the mark.
 
-1. **Buy the domain.** Cloudflare dashboard > **Domain Registration > Register Domains**. Search for the name, for example `getpocketshop.com`, and buy it (sold at cost, about USD 10 to 11 a year).
+1. **Domain.** `pocketshop.lk` was bought on 16 Nov 2026 from the LK Domain Registry (register.domains.lk, Economy, 1 year). It was added to Cloudflare (Free plan), and its nameservers at the registry point to the two Cloudflare nameservers the dashboard shows for the zone.
 2. **Create the site.** **Workers & Pages > Create > Pages > Connect to Git**, then pick `chiran-solurics/pocketshop`.
    - Production branch: `develop` for now (switch to `main` after the first release)
    - Framework preset: Astro
    - Root directory: leave empty (the repo root, so pnpm sees the workspace)
    - Build command: `pnpm --filter landing build`
    - Build output directory: `apps/landing/dist`
-   - Environment variables: `NODE_VERSION` = `24`, `SITE_URL` = `https://<your domain>`, `PUBLIC_SUPABASE_URL` = `https://lbrfgsxbupvaqkbqwtoe.supabase.co`, `PUBLIC_SUPABASE_ANON_KEY` = the publishable key
+   - Environment variables: `NODE_VERSION` = `24`, `SITE_URL` = `https://pocketshop.lk`, `PUBLIC_SUPABASE_URL` = `https://lbrfgsxbupvaqkbqwtoe.supabase.co`, `PUBLIC_SUPABASE_ANON_KEY` = the publishable key
 3. **Connect the domain.** In the new Pages project: **Custom domains > Set up a domain**, enter the domain and also `www.` Because the domain is on Cloudflare, DNS and the HTTPS certificate are set up for you.
 4. **Turn on visitor stats.** In the Pages project: **Metrics > Web Analytics > Enable**. It needs no cookies, so the privacy notice stays true.
 5. Open the site on a phone, send a test sign-up and check it appears in Supabase. Then delete the test row.
