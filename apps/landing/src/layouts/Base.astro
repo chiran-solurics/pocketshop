@@ -25,6 +25,7 @@ const jsonLd = {
   operatingSystem: 'Android, iOS',
   inLanguage: ['en', 'si', 'ta'],
   url: new URL('/', Astro.site).href,
+  image: new URL('/icon-512.png', Astro.site).href,
   publisher: { '@type': 'Organization', name: 'Solurics (Pvt) Ltd' },
 };
 ---
@@ -38,8 +39,9 @@ const jsonLd = {
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#0F4C45" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
