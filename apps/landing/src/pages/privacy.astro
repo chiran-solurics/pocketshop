@@ -43,7 +43,10 @@ const updated = '14 November 2026';
           <h2>Contact</h2>
           <p>
             {email || phone ? (
-              <>Write to {email && <a href={`mailto:${email}`}>{email}</a>}{email && phone && ' or call '}{phone && <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a>}.</>
+              <>
+                {email && <>Write to <a href={`mailto:${email}`}>{email}</a>.</>}
+                {phone && <>Call or WhatsApp <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a>.</>}
+              </>
             ) : (
               <>Contact the PocketShop team using the details at the bottom of this page.</>
             )}

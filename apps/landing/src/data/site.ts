@@ -7,15 +7,15 @@ export const site = {
   description:
     'Sales, stock, the naya book and suppliers in one simple app for small shops in Sri Lanka. Works offline at a busy counter, in Sinhala, Tamil and English.',
   contact: {
-    // TODO(Chiran): team contact email and phone / WhatsApp number.
+    // TODO(Chiran): team contact email.
     email: '',
-    phone: '',
-    whatsapp: '', // digits only with country code, for example 94771234567
+    phone: '+94 76 151 4293',
+    whatsapp: '94761514293', // digits only with country code
   },
-  // TODO(Chiran): team social pages. Leave '' to hide one.
+  // Team social pages. Leave '' to hide one.
   social: {
     facebook: '',
-    instagram: '',
+    instagram: 'https://www.instagram.com/pocketshop.lk/',
     linkedin: '',
     tiktok: '',
   },
