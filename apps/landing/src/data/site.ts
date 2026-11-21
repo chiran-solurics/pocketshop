@@ -22,11 +22,11 @@ export const site = {
 };
 
 export const team = [
-  { name: 'Chiran Madapatha', role: 'Product owner and lead developer' },
-  { name: 'Imesh Ananda', role: 'UX designer: personas, user stories and prototype' },
-  { name: 'Hasindi Amalna Edirisinghe', role: 'Researcher and test lead' },
-  { name: 'Methni Gamage', role: 'Requirements analyst' },
-  { name: 'Sanuda Wickramasinghe', role: 'System architect and UML' },
+  { key: 'chiran', name: 'Chiran Madapatha', role: 'Product owner and lead developer', linkedin: 'https://www.linkedin.com/in/chiran-madapatha/' },
+  { key: 'imesh', name: 'Imesh Ananda', role: 'UX designer: personas, user stories and prototype', linkedin: 'https://www.linkedin.com/in/imesh-ananda-78a6303b4/' },
+  { key: 'hasindi', name: 'Hasindi Amalna Edirisinghe', role: 'Researcher and test lead', linkedin: 'https://www.linkedin.com/in/hasindi-edirisinghe-b124b93b1/' },
+  { key: 'methni', name: 'Methni Gamage', role: 'Requirements analyst', linkedin: 'https://www.linkedin.com/in/methni-gamage-040b75394/' },
+  { key: 'sanuda', name: 'Sanuda Wickramasinghe', role: 'System architect and UML', linkedin: 'https://www.linkedin.com/in/sanuda-wickramasinghe/' },
 ];
 
 export const supervisor = { name: 'Ms. Hiruni Samarage', role: 'Project supervisor' };

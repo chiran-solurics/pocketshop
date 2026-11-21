@@ -1,5 +1,11 @@
 ---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { team, supervisor } from '../data/site';
+
+// Team photos live in src/assets/team/<key>.jpg. A member without a photo shows their initials.
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/team/*.jpg', { eager: true });
+const photoFor = (key: string) => photos[`../assets/team/${key}.jpg`]?.default;
 const initials = (n: string) => n.split(' ').filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
 ---
 <section id="team" class="on-light py-20 md:py-28" aria-labelledby="team-title">
@@ -16,11 +22,20 @@ const initials = (n: string) => n.split(' ').filter((w) => /^[A-Z]/.test(w)).sli
         <ul class="divide-y divide-line border-y border-line">
           {team.map((m) => (
             <li class="flex items-center gap-4 py-4">
-              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-shop text-base font-bold text-white" aria-hidden="true">{initials(m.name)}</span>
-              <div>
+              {photoFor(m.key) ? (
+                <Picture src={photoFor(m.key)!} alt="" formats={['avif', 'webp']} widths={[64, 128]} sizes="4rem" loading="lazy" class="size-16 shrink-0 rounded-full object-cover" />
+              ) : (
+                <span class="grid size-16 shrink-0 place-items-center rounded-full bg-shop text-lg font-bold text-white" aria-hidden="true">{initials(m.name)}</span>
+              )}
+              <div class="min-w-0 flex-1">
                 <p class="text-lg font-bold text-ink">{m.name}</p>
                 <p class="text-muted">{m.role}</p>
               </div>
+              {m.linkedin && (
+                <a href={m.linkedin} target="_blank" rel="noopener noreferrer" class="grid size-11 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-shop hover:text-white focus-visible:bg-shop focus-visible:text-white" aria-label={`${m.name} on LinkedIn (opens in a new tab)`}>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+                </a>
+              )}
             </li>
           ))}
         </ul>
