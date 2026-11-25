@@ -1,4 +1,4 @@
-import { filterProducts, isLowStock, listCategories, NewProductSchema, type Product } from './product';
+import { filterProducts, isLowStock, listCategories, NewProductSchema, ProductSchema, type Product } from './product';
 
 const base: Product = {
   id: '6f1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f',
@@ -31,6 +31,19 @@ describe('NewProductSchema', () => {
     expect(NewProductSchema.safeParse({ ...draft, name: '  ' }).success).toBe(false);
     expect(NewProductSchema.safeParse({ ...draft, selling_price: -1 }).success).toBe(false);
   });
+
+  it('lets a form leave out category and barcode', () => {
+    const { id: _id, stock_on_hand: _stock, category: _category, barcode: _barcode, ...draft } = base;
+    expect(NewProductSchema.safeParse(draft).success).toBe(true);
+  });
+});
+
+describe('ProductSchema', () => {
+  it('reads a blank category or barcode as not set instead of failing', () => {
+    const parsed = ProductSchema.parse({ ...base, category: '', barcode: '   ' });
+    expect(parsed.category).toBeNull();
+    expect(parsed.barcode).toBeNull();
+  });
 });
 
 describe('FR-14: filterProducts', () => {
@@ -50,6 +63,11 @@ describe('FR-14: filterProducts', () => {
 
   it('matches the barcode', () => {
     expect(filterProducts(products, { query: '1112', category: null })).toEqual([elbow]);
+  });
+
+  it('matches a barcode with letters, ignoring case', () => {
+    const lettered: Product = { ...base, id: 'd', name: 'Hinge', barcode: 'AB-1234' };
+    expect(filterProducts([...products, lettered], { query: 'ab-12', category: null })).toEqual([lettered]);
   });
 
   it('limits to the chosen category', () => {

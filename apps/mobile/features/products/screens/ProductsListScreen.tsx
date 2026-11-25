@@ -24,7 +24,12 @@ export function ProductsListScreen() {
   }, [fetchProducts, shopId]);
 
   const categories = useMemo(() => listCategories(products), [products]);
-  const visible = useMemo(() => filterProducts(products, { query, category }), [products, query, category]);
+  // A selected category that disappears after a refetch falls back to "All".
+  const activeCategory = category !== null && categories.includes(category) ? category : null;
+  const visible = useMemo(
+    () => filterProducts(products, { query, category: activeCategory }),
+    [products, query, activeCategory],
+  );
 
   return (
     <Screen>
@@ -43,7 +48,7 @@ export function ProductsListScreen() {
         <>
           <ProductSearchBar value={query} onChange={setQuery} placeholder={t('products.searchPlaceholder')} />
           {categories.length > 0 ? (
-            <CategoryChips categories={categories} selected={category} onSelect={setCategory} allLabel={t('products.allCategories')} />
+            <CategoryChips categories={categories} selected={activeCategory} onSelect={setCategory} allLabel={t('products.allCategories')} />
           ) : null}
           {visible.length === 0 ? (
             <EmptyState message={t('products.noMatches')} />

@@ -3,6 +3,13 @@ import { z } from 'zod';
 // Field names follow the PRD (F2 Product catalogue). Once the first migration exists,
 // keep these in step with the generated types in shared/types/database.ts.
 // Cost price is owner-only (AD-3) and is deliberately not part of this shape (FR-14).
+
+// A blank category or barcode means "not set". Without this, one product saved with ""
+// would make the whole list fail to parse.
+const blankToNull = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? null : value);
+const optionalText = z.preprocess(blankToNull, z.string().trim().min(1).nullable());
+const omittableText = z.preprocess(blankToNull, z.string().trim().min(1).nullish());
+
 export const ProductSchema = z.object({
   id: z.uuid(),
   shop_id: z.uuid(),
@@ -11,13 +18,17 @@ export const ProductSchema = z.object({
   selling_price: z.number().nonnegative(),
   stock_on_hand: z.number(),
   low_stock_level: z.number().nonnegative().nullable(),
-  category: z.string().trim().min(1).nullable(),
-  barcode: z.string().trim().min(1).nullable(),
+  category: optionalText,
+  barcode: optionalText,
 });
 
 export type Product = z.infer<typeof ProductSchema>;
 
-export const NewProductSchema = ProductSchema.omit({ id: true, stock_on_hand: true });
+// A new product form may leave out the optional fields entirely.
+export const NewProductSchema = ProductSchema.omit({ id: true, stock_on_hand: true }).extend({
+  category: omittableText,
+  barcode: omittableText,
+});
 export type NewProduct = z.infer<typeof NewProductSchema>;
 
 export function isLowStock(product: Product): boolean {
@@ -37,7 +48,7 @@ export function filterProducts(products: Product[], { query, category }: Product
     if (needle === '') return true;
     return (
       product.name.toLowerCase().includes(needle) ||
-      (product.barcode !== null && product.barcode.includes(needle))
+      (product.barcode !== null && product.barcode.toLowerCase().includes(needle))
     );
   });
 }
