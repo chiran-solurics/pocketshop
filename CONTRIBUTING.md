@@ -27,6 +27,8 @@ apps/mobile/
 - All user-facing text goes in `shared/i18n/locales` in English, Sinhala and Tamil.
 - `features/products` is the reference slice. Copy its shape for new features.
 
+The full coding rules are in [docs/CODING_GUIDELINES.md](docs/CODING_GUIDELINES.md). If you use a coding agent, give it that file with every feature request.
+
 ## Before you open a PR
 
 ```
