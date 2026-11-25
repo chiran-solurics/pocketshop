@@ -1,4 +1,4 @@
-# PocketShop - Coding Guidelines (for Developers and Coding Agents)
+# PocketShop - Coding Guidelines (for Developers and Coding Agents) chitan
 
 **How to use this file:** paste this whole document into your coding agent together with
 your feature request, every time. These rules keep the app consistent while five people
@@ -26,19 +26,19 @@ there is no separate server (AD-1).
 
 Approved (all already in `apps/mobile/package.json`):
 
-| Layer | Use |
-|---|---|
-| App | Expo SDK 58, Expo Router (typed routes), React Native, React Native Web (same app, no second web project) |
-| Language | TypeScript, `strict` and `noUncheckedIndexedAccess` |
-| Styling | NativeWind v4 (`className`) with the tokens in `tailwind.config.js` |
-| State | Zustand, one store per feature (AD-9) |
-| Forms and validation | React Hook Form + Zod |
-| Lists | `@shopify/flash-list` |
-| Backend | `@supabase/supabase-js` through `shared/lib/supabase.ts` |
-| Offline | `expo-sqlite` (through `shared/lib/db.ts`), `@react-native-community/netinfo`, `expo-crypto` (through `shared/lib/ids.ts`) |
-| Languages | i18next + react-i18next + expo-localization, through `shared/i18n` |
-| Tests | Jest (`jest-expo`) + React Native Testing Library; pgTAP for the database |
-| Package manager | pnpm 10 only (Node 24, see `.nvmrc`) |
+| Layer                | Use                                                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| App                  | Expo SDK 58, Expo Router (typed routes), React Native, React Native Web (same app, no second web project)                  |
+| Language             | TypeScript, `strict` and `noUncheckedIndexedAccess`                                                                        |
+| Styling              | NativeWind v4 (`className`) with the tokens in `tailwind.config.js`                                                        |
+| State                | Zustand, one store per feature (AD-9)                                                                                      |
+| Forms and validation | React Hook Form + Zod                                                                                                      |
+| Lists                | `@shopify/flash-list`                                                                                                      |
+| Backend              | `@supabase/supabase-js` through `shared/lib/supabase.ts`                                                                   |
+| Offline              | `expo-sqlite` (through `shared/lib/db.ts`), `@react-native-community/netinfo`, `expo-crypto` (through `shared/lib/ids.ts`) |
+| Languages            | i18next + react-i18next + expo-localization, through `shared/i18n`                                                         |
+| Tests                | Jest (`jest-expo`) + React Native Testing Library; pgTAP for the database                                                  |
+| Package manager      | pnpm 10 only (Node 24, see `.nvmrc`)                                                                                       |
 
 **Never** introduce: TanStack Query or Redux (AD-9), a second Expo app or a separate web
 project, `StyleSheet.create` or inline `style={{...}}` objects in place of NativeWind,
@@ -71,6 +71,7 @@ apps/mobile/
 ```
 
 **Rules:**
+
 - A screen always flows **route -> screen -> store -> api -> Supabase or the local database**.
 - `features/products` is the **reference slice**. Copy its shape for every new feature
   and screen. Do not invent a different shape.
@@ -263,16 +264,16 @@ workaround with direct inserts.
 Design tokens live in `apps/mobile/tailwind.config.js`. Use the named token in
 `className`, never a raw hex value:
 
-| Token | Hex | Use |
-|---|---|---|
-| `brand` | `#0F4C45` | primary buttons, active states, links |
-| `accent` | `#F2A541` | highlights |
-| `surface` | `#FFFFFF` | cards |
-| `canvas` | `#F5F7F6` | screen background (set by `Screen`) |
-| `ink` | `#1B2420` | headings and body text |
-| `muted` | `#6B7A75` | captions, secondary text |
-| `danger` | `#C0392B` | errors |
-| `rounded-card` | 12px | cards and buttons |
+| Token          | Hex       | Use                                   |
+| -------------- | --------- | ------------------------------------- |
+| `brand`        | `#0F4C45` | primary buttons, active states, links |
+| `accent`       | `#F2A541` | highlights                            |
+| `surface`      | `#FFFFFF` | cards                                 |
+| `canvas`       | `#F5F7F6` | screen background (set by `Screen`)   |
+| `ink`          | `#1B2420` | headings and body text                |
+| `muted`        | `#6B7A75` | captions, secondary text              |
+| `danger`       | `#C0392B` | errors                                |
+| `rounded-card` | 12px      | cards and buttons                     |
 
 - **Typography:** use `Text` variants only: `heading`, `subheading`, `body`, `caption`.
   If none fits, add a variant to `shared/ui/Text.tsx` in its own PR; do not set ad-hoc
