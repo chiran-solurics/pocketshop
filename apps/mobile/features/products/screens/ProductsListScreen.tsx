@@ -1,11 +1,14 @@
 import { FlashList } from '@shopify/flash-list';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useAuthStore } from '@/features/auth';
 import { useTranslation } from '@/shared/i18n';
 import { EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
 
+import { CategoryChips } from '../components/CategoryChips';
 import { ProductRow } from '../components/ProductRow';
+import { ProductSearchBar } from '../components/ProductSearchBar';
+import { filterProducts, listCategories } from '../model/product';
 import { NOT_SIGNED_IN, useProductStore } from '../store/productStore';
 
 // Reference slice: copy this shape (route -> screen -> store -> api) for new screens.
@@ -13,10 +16,15 @@ export function ProductsListScreen() {
   const { t } = useTranslation();
   const shopId = useAuthStore((state) => state.shopId);
   const { products, loading, error, fetchProducts } = useProductStore();
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchProducts(shopId);
   }, [fetchProducts, shopId]);
+
+  const categories = useMemo(() => listCategories(products), [products]);
+  const visible = useMemo(() => filterProducts(products, { query, category }), [products, query, category]);
 
   return (
     <Screen>
@@ -32,7 +40,22 @@ export function ProductsListScreen() {
       ) : products.length === 0 ? (
         <EmptyState message={t('products.empty')} />
       ) : (
-        <FlashList data={products} keyExtractor={(item) => item.id} renderItem={({ item }) => <ProductRow product={item} />} />
+        <>
+          <ProductSearchBar value={query} onChange={setQuery} placeholder={t('products.searchPlaceholder')} />
+          {categories.length > 0 ? (
+            <CategoryChips categories={categories} selected={category} onSelect={setCategory} allLabel={t('products.allCategories')} />
+          ) : null}
+          {visible.length === 0 ? (
+            <EmptyState message={t('products.noMatches')} />
+          ) : (
+            <FlashList
+              data={visible}
+              keyExtractor={(item) => item.id}
+              keyboardShouldPersistTaps="handled"
+              renderItem={({ item }) => <ProductRow product={item} />}
+            />
+          )}
+        </>
       )}
     </Screen>
   );

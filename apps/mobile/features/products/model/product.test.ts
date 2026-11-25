@@ -1,4 +1,4 @@
-import { isLowStock, NewProductSchema, type Product } from './product';
+import { filterProducts, isLowStock, listCategories, NewProductSchema, type Product } from './product';
 
 const base: Product = {
   id: '6f1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f',
@@ -8,6 +8,8 @@ const base: Product = {
   selling_price: 1150,
   stock_on_hand: 4,
   low_stock_level: 5,
+  category: 'Dairy',
+  barcode: '4792024011234',
 };
 
 describe('isLowStock', () => {
@@ -28,5 +30,42 @@ describe('NewProductSchema', () => {
     expect(NewProductSchema.safeParse(draft).success).toBe(true);
     expect(NewProductSchema.safeParse({ ...draft, name: '  ' }).success).toBe(false);
     expect(NewProductSchema.safeParse({ ...draft, selling_price: -1 }).success).toBe(false);
+  });
+});
+
+describe('FR-14: filterProducts', () => {
+  const dhal: Product = { ...base, id: 'a', name: 'Red dhal (loose)', category: 'Grocery', barcode: null };
+  const elbow: Product = { ...base, id: 'b', name: 'PVC elbow 1/2"', category: 'Hardware', barcode: '111222' };
+  const loose: Product = { ...base, id: 'c', name: 'Matches', category: null, barcode: null };
+  const products = [base, dhal, elbow, loose];
+
+  it('returns everything for an empty query and no category', () => {
+    expect(filterProducts(products, { query: '  ', category: null })).toHaveLength(4);
+  });
+
+  it('matches anywhere in the name, ignoring case', () => {
+    expect(filterProducts(products, { query: 'DHAL', category: null })).toEqual([dhal]);
+    expect(filterProducts(products, { query: 'elb', category: null })).toEqual([elbow]);
+  });
+
+  it('matches the barcode', () => {
+    expect(filterProducts(products, { query: '1112', category: null })).toEqual([elbow]);
+  });
+
+  it('limits to the chosen category', () => {
+    expect(filterProducts(products, { query: '', category: 'Hardware' })).toEqual([elbow]);
+    expect(filterProducts(products, { query: 'dhal', category: 'Hardware' })).toEqual([]);
+  });
+});
+
+describe('listCategories', () => {
+  it('returns distinct categories in order and skips products without one', () => {
+    const products: Product[] = [
+      { ...base, category: 'Hardware' },
+      { ...base, category: 'Dairy' },
+      { ...base, category: 'Hardware' },
+      { ...base, category: null },
+    ];
+    expect(listCategories(products)).toEqual(['Dairy', 'Hardware']);
   });
 });

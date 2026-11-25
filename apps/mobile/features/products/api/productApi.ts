@@ -10,7 +10,7 @@ export async function list(shopId: string): Promise<Result<Product[]>> {
   try {
     const { data, error } = await getSupabase()
       .from('products')
-      .select('id, shop_id, name, unit, selling_price, stock_on_hand, low_stock_level')
+      .select('id, shop_id, name, unit, selling_price, stock_on_hand, low_stock_level, category, barcode')
       .eq('shop_id', shopId)
       .is('archived_at', null)
       .order('name');
