@@ -1,4 +1,4 @@
-# PocketShop - Coding Guidelines (for Developers and Coding Agents) chitan
+# PocketShop - Coding Guidelines (for Developers and Coding Agents)
 
 **How to use this file:** paste this whole document into your coding agent together with
 your feature request, every time. These rules keep the app consistent while five people
