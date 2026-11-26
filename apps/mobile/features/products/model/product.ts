@@ -1,38 +1,66 @@
 import { z } from 'zod';
 
-// Field names follow the PRD (F2 Product catalogue). Once the first migration exists,
-// keep these in step with the generated types in shared/types/database.ts.
-// Cost price is owner-only (AD-3) and is deliberately not part of this shape (FR-14).
+// Field names follow the PRD (F2, FR-12) and the columns of products and stock_levels.
+// Cost price lives in the owner-only product_costs table and is not part of Product.
+export const UNITS = ['piece', 'pack', 'kg', 'g', 'litre', 'ml', 'metre', 'box'] as const;
+export const UnitSchema = z.enum(UNITS);
+export type Unit = z.infer<typeof UnitSchema>;
 
-// A blank category or barcode means "not set". Without this, one product saved with ""
-// would make the whole list fail to parse.
-const blankToNull = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? null : value);
-const optionalText = z.preprocess(blankToNull, z.string().trim().min(1).nullable());
-const omittableText = z.preprocess(blankToNull, z.string().trim().min(1).nullish());
+// Largest value numeric(12,2) can hold.
+const MAX_MONEY = 9999999999.99;
 
-export const ProductSchema = z.object({
-  id: z.uuid(),
-  shop_id: z.uuid(),
-  name: z.string().trim().min(1),
-  unit: z.string().min(1),
-  selling_price: z.number().nonnegative(),
-  stock_on_hand: z.number(),
-  low_stock_level: z.number().nonnegative().nullable(),
-  category: optionalText,
-  barcode: optionalText,
+// Reads: only what the database checks guarantee, so a row the database accepted is
+// never rejected here. No trimming or length rules: Postgres trim() strips spaces only,
+// so a name such as "\tTea" is valid in the database and must load as stored.
+// z.guid, not z.uuid: z.uuid rejects ids such as the local seed's that have no version nibble.
+export const ProductSchema = z
+  .object({
+    id: z.guid(),
+    shop_id: z.guid(),
+    name: z.string(),
+    selling_price: z.number().positive(),
+    unit: UnitSchema,
+    barcode: z.string().nullable(),
+    // The category column arrives in a follow-up migration. Until the api selects it,
+    // every product reads as having no category.
+    category: z.string().nullable().default(null),
+    stock_levels: z.object({
+      qty: z.number(),
+      reorder_level: z.number().nonnegative().nullable(),
+    }),
+  })
+  // Flattened so screens read product.qty and product.reorder_level.
+  .transform(({ stock_levels, ...product }) => ({ ...product, ...stock_levels }));
+
+export type Product = z.output<typeof ProductSchema>;
+
+// Parses each row on its own, so one bad row (or a missing stock_levels embed) is
+// skipped instead of hiding the whole catalogue.
+export function parseProducts(rows: readonly unknown[]): { products: Product[]; skipped: number } {
+  const products: Product[] = [];
+  for (const row of rows) {
+    const parsed = ProductSchema.safeParse(row);
+    if (parsed.success) products.push(parsed.data);
+  }
+  return { products, skipped: rows.length - products.length };
+}
+
+// A blank form field means "no barcode".
+const blankToNull = (value: unknown) =>
+  value === undefined || (typeof value === 'string' && value.trim() === '') ? null : value;
+
+// Writes: strict, matching FR-12 and the column types, and trimmed before saving.
+export const NewProductSchema = z.object({
+  shop_id: z.guid(),
+  name: z.string().trim().min(1).max(120),
+  selling_price: z.number().positive().multipleOf(0.01).max(MAX_MONEY),
+  unit: UnitSchema.default('piece'),
+  barcode: z.preprocess(blankToNull, z.string().trim().min(1).nullable()),
 });
+export type NewProduct = z.output<typeof NewProductSchema>;
 
-export type Product = z.infer<typeof ProductSchema>;
-
-// A new product form may leave out the optional fields entirely.
-export const NewProductSchema = ProductSchema.omit({ id: true, stock_on_hand: true }).extend({
-  category: omittableText,
-  barcode: omittableText,
-});
-export type NewProduct = z.infer<typeof NewProductSchema>;
-
-export function isLowStock(product: Product): boolean {
-  return product.low_stock_level !== null && product.stock_on_hand <= product.low_stock_level;
+export function isLowStock(product: Pick<Product, 'qty' | 'reorder_level'>): boolean {
+  return product.reorder_level !== null && product.qty <= product.reorder_level;
 }
 
 export type ProductFilter = {
@@ -40,7 +68,7 @@ export type ProductFilter = {
   category: string | null;
 };
 
-// FR-14: search matches anywhere in the name, or the barcode, as the user types.
+// FR-14: search matches anywhere in the name, or the barcode, ignoring case, as the user types.
 export function filterProducts(products: Product[], { query, category }: ProductFilter): Product[] {
   const needle = query.trim().toLowerCase();
   return products.filter((product) => {
@@ -53,11 +81,11 @@ export function filterProducts(products: Product[], { query, category }: Product
   });
 }
 
-// Distinct categories in alphabetical order, for the category filter.
+// Distinct categories in alphabetical order, for the category filter. Blank ones are skipped.
 export function listCategories(products: Product[]): string[] {
   const categories = new Set<string>();
   for (const product of products) {
-    if (product.category !== null) categories.add(product.category);
+    if (product.category !== null && product.category.trim() !== '') categories.add(product.category);
   }
   return [...categories].sort((a, b) => a.localeCompare(b));
 }
