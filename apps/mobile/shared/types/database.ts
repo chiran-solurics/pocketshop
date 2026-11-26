@@ -5,7 +5,79 @@ export type Database = {
   
   "public": {
           Tables: {
-            "shop_members": {
+            "categories": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"created_by": string | null,"id": string,"name": string,"shop_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"shop_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"shop_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "categories_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_costs": {
+                  Row: {
+                    "cost_price": number,"created_at": string,"created_by": string | null,"id": string,"product_id": string,"shop_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost_price": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id": string,"shop_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cost_price"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id"?: string,"shop_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_costs_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_costs_shop_id_product_id_fkey"
+      columns: ["shop_id","product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["shop_id","id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "archived_at": string | null,"barcode": string | null,"category_id": string | null,"created_at": string,"created_by": string | null,"id": string,"name": string,"selling_price": number,"shop_id": string,"unit": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"barcode"?: string | null,"category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"selling_price": number,"shop_id": string,"unit"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"barcode"?: string | null,"category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"selling_price"?: number,"shop_id"?: string,"unit"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_category_fkey"
+      columns: ["shop_id","category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["shop_id","id"]
+    },{
+      foreignKeyName: "products_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shop_members": {
                   Row: {
                     "created_at": string,"display_name": string,"id": string,"role": string,"shop_id": string,"status": string,"updated_at": string,"user_id": string
                   }
@@ -38,6 +110,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"stock_levels": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"product_id": string,"qty": number,"reorder_level": number | null,"shop_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id": string,"qty"?: number,"reorder_level"?: number | null,"shop_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id"?: string,"qty"?: number,"reorder_level"?: number | null,"shop_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_levels_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_levels_shop_id_product_id_fkey"
+      columns: ["shop_id","product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["shop_id","id"]
+    }
                   ]
                 },"waitlist": {
                   Row: {
