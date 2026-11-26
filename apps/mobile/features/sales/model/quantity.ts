@@ -1,11 +1,12 @@
-export function isValidQuantity(input: string, unit: string): boolean {
+import type { Unit } from '@/features/products';
+export function isValidQuantity(input: string, unit: Unit): boolean {
     const quantity = input.trim();
-    const allowsDecimal =
-        unit === 'kg' || unit === 'g' || unit === 'litre' || unit === 'metre';
-    if (allowsDecimal) {
-        return /^\d+(?:\.\d{1,3})?$/.test(quantity);
+
+    if (unit === 'piece' || unit === 'pack' || unit === 'box') {
+
+        return /^\d+$/.test(quantity);
     }
-    return /^\d+$/.test(quantity);
+    return /^\d+(?:\.\d{1,3})?$/.test(quantity);
 
 
 }
@@ -16,3 +17,5 @@ export function calculateLineTotalCents(
     const quantityInThousandths = Math.round(quantity * 1000);
     return Math.round((quantityInThousandths * discountedUnitPriceCents) / 1000);
 }
+
+

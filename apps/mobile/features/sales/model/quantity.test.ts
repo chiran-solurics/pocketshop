@@ -1,10 +1,12 @@
-import { isValidQuantity, calculateLineTotalCents } from "./quantity";
+import { UNITS } from '@/features/products';
+import { calculateLineTotalCents, isValidQuantity } from './quantity';
 
 describe("isValidQuantity", () => {
-    it.each(['kg', 'g', 'litre', 'metre'])(
-        'allows up to three decimal places for %s',
-        (unit) => {
-            expect(isValidQuantity('0.125', unit)).toBe(true);
+    it.each(UNITS)(
+        'applies the quantity rules for %s', (unit) => {
+            const allowsDecimals = ['kg', 'g', 'litre', 'ml', 'metre'].includes(unit);
+            expect(isValidQuantity('2', unit)).toBe(true);
+            expect(isValidQuantity('0.125', unit)).toBe(allowsDecimals);
             expect(isValidQuantity('0.1255', unit)).toBe(false);
         },
     );
@@ -17,4 +19,10 @@ describe("isValidQuantity", () => {
 it('rounds a fractional quantity line total to the nearest cent', () => {
     expect(calculateLineTotalCents(0.333, 15050)).toBe(5012);
 });
+jest.mock('../../products/screens/ProductsListScreen', () => ({
+    ProductsListScreen: () => null,
+}));
+jest.mock('../../products/store/productStore', () => ({
+    useProductStore: jest.fn(),
+}));
 
