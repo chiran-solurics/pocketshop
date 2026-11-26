@@ -94,7 +94,7 @@ apps/mobile/
 1. **`model/<name>.ts`** - a Zod schema per shape (`ProductSchema`, `NewProductSchema`),
    types inferred with `z.infer`, and pure helpers (`isLowStock`). Field names come from
    the **PRD** and must match the database columns (snake_case, for example
-   `selling_price`, `low_stock_level`). Only validate what the PRD requires; do not invent
+   `selling_price`, `reorder_level`). Only validate what the PRD requires; do not invent
    rules.
 2. **`api/<name>Api.ts`** - one function per database operation. Every function:
    - takes `shopId` and filters by it: `.eq('shop_id', shopId)`;

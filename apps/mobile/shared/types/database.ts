@@ -87,14 +87,14 @@ isOneToOne: false
                   ]
                 },"stock_levels": {
                   Row: {
-                    "created_at": string,"id": string,"product_id": string,"qty": number,"reorder_level": number | null,"shop_id": string,"updated_at": string
+                    "created_at": string,"created_by": string | null,"id": string,"product_id": string,"qty": number,"reorder_level": number | null,"shop_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"product_id": string,"qty"?: number,"reorder_level"?: number | null,"shop_id": string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id": string,"qty"?: number,"reorder_level"?: number | null,"shop_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"product_id"?: string,"qty"?: number,"reorder_level"?: number | null,"shop_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id"?: string,"qty"?: number,"reorder_level"?: number | null,"shop_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

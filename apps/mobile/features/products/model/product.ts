@@ -6,33 +6,55 @@ export const UNITS = ['piece', 'pack', 'kg', 'g', 'litre', 'ml', 'metre', 'box']
 export const UnitSchema = z.enum(UNITS);
 export type Unit = z.infer<typeof UnitSchema>;
 
-// z.guid, not z.uuid: Postgres already guarantees the format, and z.uuid rejects ids
-// such as the local seed's that do not carry a version nibble.
-const ProductFieldsSchema = z.object({
-  id: z.guid(),
-  shop_id: z.guid(),
-  name: z.string().trim().min(1).max(120),
-  selling_price: z.number().positive(),
-  unit: UnitSchema,
-  barcode: z.string().trim().min(1).nullable(),
-});
+// Largest value numeric(12,2) can hold.
+const MAX_MONEY = 9999999999.99;
 
-// The list reply embeds the product's stock_levels row; it is flattened here so screens
-// read product.qty and product.reorder_level.
-export const ProductSchema = ProductFieldsSchema.extend({
-  stock_levels: z.object({
-    qty: z.number(),
-    reorder_level: z.number().nonnegative().nullable(),
-  }),
-}).transform(({ stock_levels, ...product }) => ({ ...product, ...stock_levels }));
+// Reads: only what the database checks guarantee, so a row the database accepted is
+// never rejected here. No trimming or length rules: Postgres trim() strips spaces only,
+// so a name such as "\tTea" is valid in the database and must load as stored.
+// z.guid, not z.uuid: z.uuid rejects ids such as the local seed's that have no version nibble.
+export const ProductSchema = z
+  .object({
+    id: z.guid(),
+    shop_id: z.guid(),
+    name: z.string(),
+    selling_price: z.number().positive(),
+    unit: UnitSchema,
+    barcode: z.string().nullable(),
+    stock_levels: z.object({
+      qty: z.number(),
+      reorder_level: z.number().nonnegative().nullable(),
+    }),
+  })
+  // Flattened so screens read product.qty and product.reorder_level.
+  .transform(({ stock_levels, ...product }) => ({ ...product, ...stock_levels }));
 
 export type Product = z.output<typeof ProductSchema>;
 
-export const NewProductSchema = ProductFieldsSchema.omit({ id: true }).extend({
+// Parses each row on its own, so one bad row (or a missing stock_levels embed) is
+// skipped instead of hiding the whole catalogue.
+export function parseProducts(rows: readonly unknown[]): { products: Product[]; skipped: number } {
+  const products: Product[] = [];
+  for (const row of rows) {
+    const parsed = ProductSchema.safeParse(row);
+    if (parsed.success) products.push(parsed.data);
+  }
+  return { products, skipped: rows.length - products.length };
+}
+
+// A blank form field means "no barcode".
+const blankToNull = (value: unknown) =>
+  value === undefined || (typeof value === 'string' && value.trim() === '') ? null : value;
+
+// Writes: strict, matching FR-12 and the column types, and trimmed before saving.
+export const NewProductSchema = z.object({
+  shop_id: z.guid(),
+  name: z.string().trim().min(1).max(120),
+  selling_price: z.number().positive().multipleOf(0.01).max(MAX_MONEY),
   unit: UnitSchema.default('piece'),
-  barcode: z.string().trim().min(1).nullable().default(null),
+  barcode: z.preprocess(blankToNull, z.string().trim().min(1).nullable()),
 });
-export type NewProduct = z.infer<typeof NewProductSchema>;
+export type NewProduct = z.output<typeof NewProductSchema>;
 
 export function isLowStock(product: Pick<Product, 'qty' | 'reorder_level'>): boolean {
   return product.reorder_level !== null && product.qty <= product.reorder_level;

@@ -1,9 +1,7 @@
-import { z } from 'zod';
-
 import { getSupabase } from '@/shared/lib/supabase';
 import { fail, ok, type Result } from '@/shared/types';
 
-import { ProductSchema, type Product } from '../model/product';
+import { parseProducts, type Product } from '../model/product';
 
 // Each function is one database operation, scoped to the shop, returning { data, error }.
 export async function list(shopId: string): Promise<Result<Product[]>> {
@@ -15,7 +13,9 @@ export async function list(shopId: string): Promise<Result<Product[]>> {
       .is('archived_at', null)
       .order('name');
     if (error) return fail(error.message);
-    return ok(z.array(ProductSchema).parse(data));
+    const { products, skipped } = parseProducts(data ?? []);
+    if (skipped > 0) console.warn(`products.list: skipped ${skipped} row(s) that failed validation`);
+    return ok(products);
   } catch (error) {
     return fail(error);
   }

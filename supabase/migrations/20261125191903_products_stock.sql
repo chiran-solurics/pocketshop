@@ -15,17 +15,21 @@ create table public.products (
   selling_price numeric(12,2) not null check (selling_price > 0),
   unit          text not null default 'piece'
                 check (unit in ('piece', 'pack', 'kg', 'g', 'litre', 'ml', 'metre', 'box')),
-  barcode       text check (length(trim(barcode)) > 0),
+  -- Stored trimmed, so ' 4792' and '4792' can never both exist.
+  barcode       text check (barcode = trim(barcode) and length(barcode) > 0),
   created_at    timestamptz not null default now(),
   created_by    uuid default auth.uid() references auth.users (id) on delete set null,
   updated_at    timestamptz not null default now(),
   archived_at   timestamptz,
   -- Lets stock_levels and product_costs reference (shop_id, id), so a row can never
   -- point at another shop's product. Also serves as the shop_id index.
-  unique (shop_id, id),
-  -- FR-12: a barcode already used by another product in the shop is rejected.
-  unique (shop_id, barcode)
+  unique (shop_id, id)
 );
+
+-- FR-12: a barcode already used by another product in the shop is rejected. Only live
+-- products count, so archiving a product releases its barcode for a new one.
+create unique index products_shop_barcode_active on public.products (shop_id, barcode)
+  where archived_at is null;
 
 comment on table public.products is 'The shop''s catalogue (FR-12, FR-13). Archived, never deleted.';
 
@@ -39,7 +43,9 @@ create table public.stock_levels (
   -- Null means no low-stock alert (FR-21).
   reorder_level numeric(12,3) check (reorder_level >= 0),
   created_at    timestamptz not null default now(),
+  created_by    uuid default auth.uid() references auth.users (id) on delete set null,
   updated_at    timestamptz not null default now(),
+  -- No archived_at: a stock row follows its product's archived_at.
   -- One row per product. (shop_id, product_id) rather than product_id alone so PostgREST
   -- sees a one-to-one link and embeds it as an object; a product id has one shop, so
   -- the two are equivalent. Its index also serves as the shop_id index.
@@ -118,9 +124,11 @@ create policy product_costs_delete on public.product_costs
 
 -- ---------------------------------------------------------------- grants
 -- Column-level grants only work once the table-level grant is gone (see the foundation
--- migration). ids, shop_id, created_* and qty never change from the app.
-revoke all on public.products, public.stock_levels, public.product_costs from anon;
-revoke insert, update, delete on public.products, public.stock_levels, public.product_costs from authenticated;
+-- migration). ids, shop_id, created_* and qty never change from the app. Revoking
+-- everything also drops Supabase's default TRUNCATE, REFERENCES and TRIGGER;
+-- TRUNCATE in particular ignores RLS.
+revoke all on public.products, public.stock_levels, public.product_costs from anon, authenticated;
+grant select on public.products, public.stock_levels, public.product_costs to authenticated;
 
 grant insert (id, shop_id, name, selling_price, unit, barcode) on public.products to authenticated;
 grant update (name, selling_price, unit, barcode, archived_at) on public.products to authenticated;
