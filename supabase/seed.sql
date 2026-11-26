@@ -45,3 +45,15 @@ update public.stock_levels set qty = -1.500, reorder_level = 2 where product_id 
 insert into public.product_costs (shop_id, product_id, cost_price) values
   ('5b000000-0000-0000-0000-000000000001', '9d000000-0000-0000-0000-000000000001', 980.00),
   ('5b000000-0000-0000-0000-000000000001', '9d000000-0000-0000-0000-000000000002', 310.00);
+
+-- Categories for Demo Stores. Hardware has no products yet, and the matches have no
+-- category, so both cases show up locally.
+insert into public.categories (id, shop_id, name) values
+  ('ca000000-0000-0000-0000-000000000001', '5b000000-0000-0000-0000-000000000001', 'Dairy'),
+  ('ca000000-0000-0000-0000-000000000002', '5b000000-0000-0000-0000-000000000001', 'Grocery'),
+  ('ca000000-0000-0000-0000-000000000003', '5b000000-0000-0000-0000-000000000001', 'Hardware');
+
+update public.products set category_id = 'ca000000-0000-0000-0000-000000000001'
+ where id = '9d000000-0000-0000-0000-000000000001';
+update public.products set category_id = 'ca000000-0000-0000-0000-000000000002'
+ where id in ('9d000000-0000-0000-0000-000000000002', '9d000000-0000-0000-0000-000000000004');

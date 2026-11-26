@@ -21,13 +21,23 @@ export const ProductSchema = z
     selling_price: z.number().positive(),
     unit: UnitSchema,
     barcode: z.string().nullable(),
+    // The embedded category row; null when the product has no category.
+    categories: z
+      .object({ name: z.string(), archived_at: z.string().nullable() })
+      .nullable()
+      .default(null),
     stock_levels: z.object({
       qty: z.number(),
       reorder_level: z.number().nonnegative().nullable(),
     }),
   })
-  // Flattened so screens read product.qty and product.reorder_level.
-  .transform(({ stock_levels, ...product }) => ({ ...product, ...stock_levels }));
+  // Flattened so screens read product.category, product.qty and product.reorder_level.
+  // An archived category reads as none, so it never shows up as a filter.
+  .transform(({ categories, stock_levels, ...product }) => ({
+    ...product,
+    category: categories !== null && categories.archived_at === null ? categories.name : null,
+    ...stock_levels,
+  }));
 
 export type Product = z.output<typeof ProductSchema>;
 
@@ -53,6 +63,7 @@ export const NewProductSchema = z.object({
   selling_price: z.number().positive().multipleOf(0.01).max(MAX_MONEY),
   unit: UnitSchema.default('piece'),
   barcode: z.preprocess(blankToNull, z.string().trim().min(1).nullable()),
+  category_id: z.guid().nullable().default(null),
 });
 export type NewProduct = z.output<typeof NewProductSchema>;
 

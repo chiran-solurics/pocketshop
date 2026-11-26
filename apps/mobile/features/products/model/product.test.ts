@@ -7,14 +7,15 @@ const base: Product = {
   selling_price: 1150,
   unit: 'pack',
   barcode: null,
+  category: null,
   qty: 4,
   reorder_level: 5,
 };
 
 // The shape the products list returns, with stock_levels embedded.
 function row(overrides: Record<string, unknown> = {}) {
-  const { qty, reorder_level, ...fields } = base;
-  return { ...fields, stock_levels: { qty, reorder_level }, ...overrides };
+  const { qty, reorder_level, category: _category, ...fields } = base;
+  return { ...fields, categories: null, stock_levels: { qty, reorder_level }, ...overrides };
 }
 
 describe('isLowStock', () => {
@@ -45,6 +46,25 @@ describe('ProductSchema', () => {
   });
 });
 
+describe('ProductSchema categories', () => {
+  it('maps the embedded category to its name', () => {
+    const parsed = ProductSchema.parse(row({ categories: { name: 'Dairy', archived_at: null } }));
+    expect(parsed.category).toBe('Dairy');
+    expect(parsed).not.toHaveProperty('categories');
+  });
+
+  it('gives no category when the product has none', () => {
+    expect(ProductSchema.parse(row({ categories: null })).category).toBeNull();
+    const { categories: _categories, ...noEmbed } = row();
+    expect(ProductSchema.parse(noEmbed).category).toBeNull();
+  });
+
+  it('gives no category when the category is archived', () => {
+    const archived = { name: 'Dairy', archived_at: '2026-11-20T08:00:00+00:00' };
+    expect(ProductSchema.parse(row({ categories: archived })).category).toBeNull();
+  });
+});
+
 describe('parseProducts', () => {
   it('skips a row with no stock_levels embed and keeps the rest', () => {
     const { products, skipped } = parseProducts([
@@ -66,12 +86,19 @@ describe('NewProductSchema (FR-12)', () => {
   const draft = { shop_id: base.shop_id, name: 'Red dhal', selling_price: 380 };
 
   it('defaults the unit to piece and the barcode to none', () => {
-    expect(NewProductSchema.parse(draft)).toEqual({ ...draft, unit: 'piece', barcode: null });
+    expect(NewProductSchema.parse(draft)).toEqual({ ...draft, unit: 'piece', barcode: null, category_id: null });
   });
 
   it('treats a blank barcode field as no barcode', () => {
     expect(NewProductSchema.parse({ ...draft, barcode: '' }).barcode).toBeNull();
     expect(NewProductSchema.parse({ ...draft, barcode: '   ' }).barcode).toBeNull();
+  });
+
+  it('accepts a category id or none', () => {
+    const categoryId = '7b1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f';
+    expect(NewProductSchema.parse({ ...draft, category_id: categoryId }).category_id).toBe(categoryId);
+    expect(NewProductSchema.parse({ ...draft, category_id: null }).category_id).toBeNull();
+    expect(NewProductSchema.safeParse({ ...draft, category_id: 'Dairy' }).success).toBe(false);
   });
 
   it('trims the name and barcode before saving', () => {
