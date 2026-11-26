@@ -1,7 +1,7 @@
 -- Shop isolation and roles for products, stock_levels and product_costs (PS-123,
 -- Architecture 5.6, FR-14, FR-18, FR-70, FR-73).
 begin;
-select plan(40);
+select plan(41);
 
 -- Three users: Owner and Assistant of shop A, and the Owner of shop B.
 insert into auth.users (id, email) values
@@ -132,6 +132,7 @@ select throws_ok($$ truncate public.product_costs $$, '42501', null, 'cannot tru
 select throws_ok($$ truncate public.products cascade $$, '42501', null, 'cannot truncate products');
 select throws_ok($$ truncate public.stock_levels $$, '42501', null, 'cannot truncate stock_levels');
 select throws_ok($$ truncate public.shops cascade $$, '42501', null, 'cannot truncate shops');
+select throws_ok($$ truncate public.shop_members $$, '42501', null, 'cannot truncate shop_members');
 
 -- ---------------------------------------------------------------- archived barcodes
 select lives_ok($$ update public.products set archived_at = now() where id = (select v from ids where k = 'anchor') $$,
