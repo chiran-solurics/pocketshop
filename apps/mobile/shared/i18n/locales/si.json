@@ -17,7 +17,8 @@
     "lowStock": "තොගය අඩුයි",
     "searchPlaceholder": "නම හෝ බාර්කෝඩය අනුව සොයන්න",
     "allCategories": "සියල්ල",
-    "noMatches": "ඔබේ සෙවීමට ගැළපෙන භාණ්ඩ නැත."
+    "noMatches": "ඔබේ සෙවීමට ගැළපෙන භාණ්ඩ නැත.",
+    "clearSearch": "සෙවීම හිස් කරන්න"
   },
   "comingSoon": "ළඟදීම",
   "sync": {

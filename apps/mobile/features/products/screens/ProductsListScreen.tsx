@@ -46,7 +46,7 @@ export function ProductsListScreen() {
         <EmptyState message={t('products.empty')} />
       ) : (
         <>
-          <ProductSearchBar value={query} onChange={setQuery} placeholder={t('products.searchPlaceholder')} />
+          <ProductSearchBar value={query} onChange={setQuery} placeholder={t('products.searchPlaceholder')} clearLabel={t('products.clearSearch')} />
           {categories.length > 0 ? (
             <CategoryChips categories={categories} selected={activeCategory} onSelect={setCategory} allLabel={t('products.allCategories')} />
           ) : null}

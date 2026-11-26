@@ -17,7 +17,8 @@
     "lowStock": "Low stock",
     "searchPlaceholder": "Search by name or barcode",
     "allCategories": "All",
-    "noMatches": "No products match your search."
+    "noMatches": "No products match your search.",
+    "clearSearch": "Clear search"
   },
   "comingSoon": "Coming soon",
   "sync": {
