@@ -12,7 +12,7 @@ export function ProductRow({ product }: { product: Product }) {
     <Card className="mb-2 flex-row items-center justify-between">
       <View className="flex-1 gap-1">
         <Text variant="subheading">{product.name}</Text>
-        <Text variant="caption">{formatQty(product.stock_on_hand, product.unit)}</Text>
+        <Text variant="caption">{formatQty(product.qty, product.unit)}</Text>
         {isLowStock(product) ? <Badge label={t('products.lowStock')} variant="amber" /> : null}
       </View>
       <Text className="font-semibold">{formatLKR(product.selling_price)}</Text>
