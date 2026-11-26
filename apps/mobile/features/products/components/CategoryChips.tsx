@@ -16,7 +16,13 @@ export function CategoryChips({ categories, selected, onSelect, allLabel }: Prop
   ];
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3 grow-0" contentContainerClassName="gap-2">
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      className="mb-3 grow-0"
+      contentContainerClassName="gap-2"
+    >
       {options.map((option) => {
         const active = option.value === selected;
         return (
