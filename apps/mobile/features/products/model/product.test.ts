@@ -160,6 +160,26 @@ describe('FR-14: filterProducts', () => {
     expect(filterProducts(products, { query: '', category: 'Hardware' })).toEqual([elbow, hinge]);
     expect(filterProducts(products, { query: 'dhal', category: 'Hardware' })).toEqual([]);
   });
+
+  it('collapses repeated spaces in the query', () => {
+    expect(filterProducts(products, { query: 'red  dhal', category: null })).toEqual([dhal]);
+  });
+
+  // "ශ්‍රී" is ශ + ් + zero-width joiner + ර + ී. Escapes keep the joiner visible here.
+  const SRI_WITH_JOINER = 'ශ්‍රී';
+  const SRI_WITHOUT_JOINER = 'ශ්රී';
+
+  it('matches a Sinhala name saved with the zero-width joiner from a query typed without it', () => {
+    const tea: Product = { ...base, id: 'si', name: `${SRI_WITH_JOINER} ලංකා තේ` };
+    expect(filterProducts([...products, tea], { query: SRI_WITHOUT_JOINER, category: null })).toEqual([tea]);
+    expect(filterProducts([...products, tea], { query: SRI_WITH_JOINER, category: null })).toEqual([tea]);
+  });
+
+  it('matches a Tamil name', () => {
+    const oil: Product = { ...base, id: 'ta', name: 'தேங்காய் எண்ணெய்' };
+    expect(filterProducts([...products, oil], { query: 'எண்ணெய்', category: null })).toEqual([oil]);
+    expect(filterProducts([...products, oil], { query: 'தேங்காய்', category: null })).toEqual([oil]);
+  });
 });
 
 describe('listCategories', () => {

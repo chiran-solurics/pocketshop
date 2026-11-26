@@ -76,15 +76,27 @@ export type ProductFilter = {
   category: string | null;
 };
 
+// Text for search only, never for display or saving. Sinhala conjuncts (ශ්‍රී, yansaya,
+// rakaransaya) are written with a zero-width joiner that some keyboards and CSV files
+// leave out, so zero-width characters are dropped. Spaces are collapsed and case ignored.
+export function normalizeForSearch(text: string): string {
+  return text
+    .normalize('NFC')
+    .replace(/[​-‍﻿]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
 // FR-14: search matches anywhere in the name, or the barcode, ignoring case, as the user types.
 export function filterProducts(products: Product[], { query, category }: ProductFilter): Product[] {
-  const needle = query.trim().toLowerCase();
+  const needle = normalizeForSearch(query);
   return products.filter((product) => {
     if (category !== null && product.category !== category) return false;
     if (needle === '') return true;
     return (
-      product.name.toLowerCase().includes(needle) ||
-      (product.barcode !== null && product.barcode.toLowerCase().includes(needle))
+      normalizeForSearch(product.name).includes(needle) ||
+      (product.barcode !== null && normalizeForSearch(product.barcode).includes(needle))
     );
   });
 }
