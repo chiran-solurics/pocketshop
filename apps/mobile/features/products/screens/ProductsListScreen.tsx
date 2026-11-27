@@ -1,9 +1,11 @@
 import { FlashList } from '@shopify/flash-list';
+import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
 import { useTranslation } from '@/shared/i18n';
-import { EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
+import { Button, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
 
 import { CategoryChips } from '../components/CategoryChips';
 import { ProductRow } from '../components/ProductRow';
@@ -14,6 +16,7 @@ import { NOT_SIGNED_IN, useProductStore } from '../store/productStore';
 // Reference slice: copy this shape (route -> screen -> store -> api) for new screens.
 export function ProductsListScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const shopId = useAuthStore((state) => state.shopId);
   const { products, loading, error, fetchProducts } = useProductStore();
   const [query, setQuery] = useState('');
@@ -33,9 +36,10 @@ export function ProductsListScreen() {
 
   return (
     <Screen>
-      <Text variant="heading" className="py-4">
-        {t('products.title')}
-      </Text>
+      <View className="flex-row items-center justify-between py-4">
+        <Text variant="heading">{t('products.title')}</Text>
+        {shopId ? <Button label={t('products.add')} onPress={() => router.push('/products/new')} /> : null}
+      </View>
       {loading ? (
         <LoadingState message={t('common.loading')} />
       ) : error ? (
