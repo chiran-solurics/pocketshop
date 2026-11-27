@@ -73,7 +73,7 @@ export const useProductStore = create<ProductState>((set, get) => ({
       }
     }
 
-    const result = await productApi.create(draft);
+    const result = await productApi.create(shopId, draft);
     if (result.error !== null) {
       // Another phone may have used the barcode in the meantime: look the name up again.
       let takenBy: string | null = null;
