@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
@@ -13,13 +14,13 @@ import {
   parseProductForm,
   UNITS,
   type ProductForm,
-  type ProductFormErrors,
   type ProductFormField,
   type Unit,
 } from '../model/product';
 import { BARCODE_TAKEN, NOT_SIGNED_IN, useProductStore } from '../store/productStore';
 
 // FR-12: the Owner adds a product. Name and selling price are required.
+// React Hook Form holds the typed text; parseProductForm (Zod) decides what is valid.
 export function AddProductScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -27,8 +28,13 @@ export function AddProductScreen() {
   const { categories, fetchCategories, createProduct, saving, saveError, barcodeTakenBy, clearSaveError } =
     useProductStore();
 
-  const [form, setForm] = useState<ProductForm>(EMPTY_PRODUCT_FORM);
-  const [errors, setErrors] = useState<ProductFormErrors>({});
+  const {
+    control,
+    handleSubmit,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm<ProductForm>({ defaultValues: EMPTY_PRODUCT_FORM });
 
   useEffect(() => {
     clearSaveError();
@@ -47,20 +53,22 @@ export function AddProductScreen() {
     [categories, t],
   );
 
-  function update<K extends ProductFormField>(field: K, value: ProductForm[K]) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
-    if (field === 'barcode' && saveError === BARCODE_TAKEN) clearSaveError();
-  }
-
-  async function save() {
+  const save = handleSubmit(async (form) => {
     if (!shopId) return;
     const parsed = parseProductForm(shopId, form);
     if (parsed.errors !== null) {
-      setErrors(parsed.errors);
+      for (const field of Object.keys(parsed.errors) as ProductFormField[]) setError(field, { type: 'invalid' });
       return;
     }
     if (await createProduct(shopId, parsed.data)) router.back();
+  });
+
+  // Editing a field clears its error until the next save.
+  function changeHandler<T>(name: ProductFormField, onChange: (value: T) => void) {
+    return (value: T) => {
+      onChange(value);
+      clearErrors(name);
+    };
   }
 
   const barcodeError =
@@ -83,58 +91,107 @@ export function AddProductScreen() {
           {t('products.form.title')}
         </Text>
 
-        <FormField
-          label={t('products.form.name')}
-          value={form.name}
-          onChange={(text) => update('name', text)}
-          autoCapitalize="sentences"
-          maxLength={120}
-          error={errors.name ? t('products.form.nameRequired') : undefined}
+        <Controller
+          control={control}
+          name="name"
+          render={({ field }) => (
+            <FormField
+              label={t('products.form.name')}
+              value={field.value}
+              onChange={changeHandler('name', field.onChange)}
+              autoCapitalize="sentences"
+              maxLength={120}
+              error={errors.name ? t('products.form.nameRequired') : undefined}
+            />
+          )}
         />
-        <FormField
-          label={t('products.form.sellingPrice')}
-          value={form.selling_price}
-          onChange={(text) => update('selling_price', text)}
-          keyboardType="decimal-pad"
-          error={errors.selling_price ? t('products.form.priceInvalid') : undefined}
+        <Controller
+          control={control}
+          name="selling_price"
+          render={({ field }) => (
+            <FormField
+              label={t('products.form.sellingPrice')}
+              value={field.value}
+              onChange={changeHandler('selling_price', field.onChange)}
+              keyboardType="decimal-pad"
+              error={errors.selling_price ? t('products.form.priceInvalid') : undefined}
+            />
+          )}
         />
-        <FormField
-          label={t('products.form.costPrice')}
-          value={form.cost_price}
-          onChange={(text) => update('cost_price', text)}
-          keyboardType="decimal-pad"
-          hint={t('products.form.costHint')}
-          error={errors.cost_price ? t('products.form.costInvalid') : undefined}
+        <Controller
+          control={control}
+          name="cost_price"
+          render={({ field }) => (
+            <FormField
+              label={t('products.form.costPrice')}
+              value={field.value}
+              onChange={changeHandler('cost_price', field.onChange)}
+              keyboardType="decimal-pad"
+              hint={t('products.form.costHint')}
+              error={errors.cost_price ? t('products.form.costInvalid') : undefined}
+            />
+          )}
         />
-        <ChoiceChips
-          label={t('products.form.unit')}
-          choices={unitChoices}
-          selected={form.unit}
-          onSelect={(unit) => update('unit', unit)}
+        <Controller
+          control={control}
+          name="unit"
+          render={({ field }) => (
+            <ChoiceChips
+              label={t('products.form.unit')}
+              choices={unitChoices}
+              selected={field.value}
+              onSelect={(unit) => {
+                field.onChange(unit);
+                // A whole-number rule depends on the unit, so re-check on the next save.
+                clearErrors('reorder_level');
+              }}
+            />
+          )}
         />
-        <FormField
-          label={t('products.form.barcode')}
-          value={form.barcode}
-          onChange={(text) => update('barcode', text)}
-          autoCapitalize="none"
-          hint={t('products.form.optional')}
-          error={barcodeError}
+        <Controller
+          control={control}
+          name="barcode"
+          render={({ field }) => (
+            <FormField
+              label={t('products.form.barcode')}
+              value={field.value}
+              onChange={(text) => {
+                field.onChange(text);
+                clearSaveError();
+              }}
+              autoCapitalize="none"
+              hint={t('products.form.optional')}
+              error={barcodeError}
+            />
+          )}
         />
         {categories.length > 0 ? (
-          <ChoiceChips
-            label={t('products.form.category')}
-            choices={categoryChoices}
-            selected={form.category_id}
-            onSelect={(categoryId) => update('category_id', categoryId)}
+          <Controller
+            control={control}
+            name="category_id"
+            render={({ field }) => (
+              <ChoiceChips
+                label={t('products.form.category')}
+                choices={categoryChoices}
+                selected={field.value}
+                onSelect={field.onChange}
+              />
+            )}
           />
         ) : null}
-        <FormField
-          label={t('products.form.reorderLevel')}
-          value={form.reorder_level}
-          onChange={(text) => update('reorder_level', text)}
-          keyboardType="decimal-pad"
-          hint={t('products.form.reorderHint')}
-          error={errors.reorder_level ? t('products.form.reorderInvalid') : undefined}
+        <Controller
+          control={control}
+          name="reorder_level"
+          render={({ field }) => (
+            <FormField
+              label={t('products.form.reorderLevel')}
+              value={field.value}
+              onChange={changeHandler('reorder_level', field.onChange)}
+              keyboardType="decimal-pad"
+              hint={t('products.form.reorderHint')}
+              error={errors.reorder_level ? t('products.form.reorderInvalid') : undefined}
+            />
+          )}
         />
 
         {otherError !== null ? (
