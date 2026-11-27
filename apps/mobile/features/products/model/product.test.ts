@@ -1,4 +1,5 @@
 import {
+  allowsDecimals,
   EMPTY_PRODUCT_FORM,
   filterProducts,
   isLowStock,
@@ -8,6 +9,7 @@ import {
   parseProducts,
   ProductSchema,
   type Product,
+  type Unit,
 } from './product';
 
 const base: Product = {
@@ -258,5 +260,28 @@ describe('FR-12: parseProductForm', () => {
       cost_price: true,
       reorder_level: true,
     });
+  });
+
+  it('rejects number text that is not a plain price', () => {
+    expect(parseProductForm(shopId, { ...filled, selling_price: '1e3' }).errors).toEqual({ selling_price: true });
+    expect(parseProductForm(shopId, { ...filled, selling_price: '1,2,3' }).errors).toEqual({ selling_price: true });
+    expect(parseProductForm(shopId, { ...filled, selling_price: '0x10' }).errors).toEqual({ selling_price: true });
+  });
+
+  it('needs a whole-number reorder level for piece, pack and box, but allows decimals for kg', () => {
+    expect(parseProductForm(shopId, { ...filled, unit: 'piece', reorder_level: '2.5' }).errors).toEqual({
+      reorder_level: true,
+    });
+    expect(parseProductForm(shopId, { ...filled, unit: 'box', reorder_level: '3' }).errors).toBeNull();
+    expect(parseProductForm(shopId, { ...filled, unit: 'kg', reorder_level: '2.5' }).errors).toBeNull();
+  });
+});
+
+describe('allowsDecimals', () => {
+  it('is true for weight, volume and length units only', () => {
+    const decimal: Unit[] = ['kg', 'g', 'litre', 'ml', 'metre'];
+    const whole: Unit[] = ['piece', 'pack', 'box'];
+    expect(decimal.every(allowsDecimals)).toBe(true);
+    expect(whole.some(allowsDecimals)).toBe(false);
   });
 });

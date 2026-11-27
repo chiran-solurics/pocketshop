@@ -1,4 +1,6 @@
 export {
+  allowsDecimals,
+  DECIMAL_UNITS,
   isLowStock,
   NewProductSchema,
   ProductSchema,

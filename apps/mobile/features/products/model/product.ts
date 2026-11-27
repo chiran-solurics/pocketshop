@@ -6,6 +6,11 @@ export const UNITS = ['piece', 'pack', 'kg', 'g', 'litre', 'ml', 'metre', 'box']
 export const UnitSchema = z.enum(UNITS);
 export type Unit = z.infer<typeof UnitSchema>;
 
+// Agreed 26 Nov: kg, g, litre, ml and metre take up to 3 decimals; piece, pack and box
+// take whole numbers only. Shared with sales, which imports it from the products index.
+export const DECIMAL_UNITS: readonly Unit[] = ['kg', 'g', 'litre', 'ml', 'metre'];
+export const allowsDecimals = (unit: Unit) => DECIMAL_UNITS.includes(unit);
+
 // Largest values numeric(12,2) and numeric(12,3) can hold.
 const MAX_MONEY = 9999999999.99;
 const MAX_QTY = 999999999.999;
@@ -58,17 +63,23 @@ const blankToNull = (value: unknown) =>
   value === undefined || (typeof value === 'string' && value.trim() === '') ? null : value;
 
 // Writes: strict, matching FR-12 and the column types, and trimmed before saving.
-export const NewProductSchema = z.object({
-  shop_id: z.guid(),
-  name: z.string().trim().min(1).max(120),
-  selling_price: z.number().positive().multipleOf(0.01).max(MAX_MONEY),
-  unit: UnitSchema.default('piece'),
-  barcode: z.preprocess(blankToNull, z.string().trim().min(1).nullable()),
-  category_id: z.guid().nullable().default(null),
-  // Saved to product_costs (owner-only) and stock_levels, not to products.
-  cost_price: z.number().nonnegative().multipleOf(0.01).max(MAX_MONEY).nullable().default(null),
-  reorder_level: z.number().nonnegative().multipleOf(0.001).max(MAX_QTY).nullable().default(null),
-});
+export const NewProductSchema = z
+  .object({
+    shop_id: z.guid(),
+    name: z.string().trim().min(1).max(120),
+    selling_price: z.number().positive().multipleOf(0.01).max(MAX_MONEY),
+    unit: UnitSchema.default('piece'),
+    barcode: z.preprocess(blankToNull, z.string().trim().min(1).nullable()),
+    category_id: z.guid().nullable().default(null),
+    // Saved to product_costs (owner-only) and stock_levels by create_product.
+    cost_price: z.number().nonnegative().multipleOf(0.01).max(MAX_MONEY).nullable().default(null),
+    reorder_level: z.number().nonnegative().multipleOf(0.001).max(MAX_QTY).nullable().default(null),
+  })
+  .superRefine((p, ctx) => {
+    if (p.reorder_level !== null && !allowsDecimals(p.unit) && !Number.isInteger(p.reorder_level)) {
+      ctx.addIssue({ code: 'custom', path: ['reorder_level'], message: 'whole_number_unit' });
+    }
+  });
 export type NewProduct = z.output<typeof NewProductSchema>;
 
 // What the Add product form holds: text exactly as typed, plus the chosen unit and category.
@@ -95,11 +106,15 @@ export const EMPTY_PRODUCT_FORM: ProductForm = {
   reorder_level: '',
 };
 
-// A blank number field is "not set" (null). Anything else must be a plain number;
-// thousands separators are allowed. Text that is not a number becomes NaN and fails.
+// Digits, optionally with correctly placed thousands commas, and at most one decimal point.
+const NUMBER_TEXT = /^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/;
+
+// A blank number field is "not set" (null). Anything that is not a plain number, such as
+// "1e3", "0x10" or "1,2,3", becomes NaN so validation rejects it.
 function toNumberOrNull(text: string): number | null {
-  const trimmed = text.trim().replace(/,/g, '');
-  return trimmed === '' ? null : Number(trimmed);
+  const trimmed = text.trim();
+  if (trimmed === '') return null;
+  return NUMBER_TEXT.test(trimmed) ? Number(trimmed.replace(/,/g, '')) : Number.NaN;
 }
 
 const FORM_FIELDS = new Set<string>(Object.keys(EMPTY_PRODUCT_FORM));
