@@ -12,10 +12,10 @@ export function isValidQuantity(input: string, unit: Unit): boolean {
   }
 
   if (DECIMAL_UNITS.includes(unit)) {
-    return /^\d+(?:\.\d{1,3})?$/.test(quantity);
+    return /^\d{1,9}(?:\.\d{1,3})?$/.test(quantity);
   }
 
-  return /^\d+$/.test(quantity);
+  return /^\d{1,9}$/.test(quantity);
 }
 
 export function calculateLineTotalCents(

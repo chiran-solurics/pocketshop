@@ -16,6 +16,8 @@ describe('isValidQuantity', () => {
     expect(isValidQuantity('2', unit)).toBe(true);
     expect(isValidQuantity('0.125', unit)).toBe(allowsDecimals);
     expect(isValidQuantity('0.1255', unit)).toBe(false);
+    expect(isValidQuantity('999999999', unit)).toBe(true);
+    expect(isValidQuantity('1000000000', unit)).toBe(false);
   });
 
   it('only accepts whole numbers for pieces', () => {
