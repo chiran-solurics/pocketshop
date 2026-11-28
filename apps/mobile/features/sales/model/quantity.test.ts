@@ -1,13 +1,6 @@
-import { UNITS } from '@/features/products';
+import { UNITS } from '@/shared/types';
+
 import { calculateLineTotalCents, isValidQuantity } from './quantity';
-
-jest.mock('../../products/screens/ProductsListScreen', () => ({
-  ProductsListScreen: () => null,
-}));
-
-jest.mock('../../products/store/productStore', () => ({
-  useProductStore: jest.fn(),
-}));
 
 describe('isValidQuantity', () => {
   it.each(UNITS)('applies the quantity rules for %s', (unit) => {
