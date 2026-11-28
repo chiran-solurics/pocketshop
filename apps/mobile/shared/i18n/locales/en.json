@@ -14,7 +14,11 @@
   "products": {
     "title": "Products",
     "empty": "No products yet. Add your first product to start selling.",
-    "lowStock": "Low stock"
+    "lowStock": "Low stock",
+    "searchPlaceholder": "Search by name or barcode",
+    "allCategories": "All",
+    "noMatches": "No products match your search.",
+    "clearSearch": "Clear search"
   },
   "comingSoon": "Coming soon",
   "sync": {

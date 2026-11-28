@@ -1,4 +1,12 @@
-import { isLowStock, NewProductSchema, parseProducts, ProductSchema, type Product } from './product';
+import {
+  filterProducts,
+  isLowStock,
+  listCategories,
+  NewProductSchema,
+  parseProducts,
+  ProductSchema,
+  type Product,
+} from './product';
 
 const base: Product = {
   id: '6f1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f',
@@ -32,6 +40,11 @@ describe('isLowStock', () => {
 });
 
 describe('ProductSchema', () => {
+  it('reads a product with no category column as having no category', () => {
+    const { categories: _categories, ...withoutCategory } = row();
+    expect(ProductSchema.parse(withoutCategory).category).toBeNull();
+  });
+
   it('flattens the embedded stock_levels row', () => {
     expect(ProductSchema.parse(row())).toEqual(base);
   });
@@ -120,5 +133,64 @@ describe('NewProductSchema (FR-12)', () => {
     expect(NewProductSchema.safeParse({ ...draft, selling_price: 1.005 }).success).toBe(false);
     expect(NewProductSchema.safeParse({ ...draft, selling_price: 9999999999.99 }).success).toBe(true);
     expect(NewProductSchema.safeParse({ ...draft, selling_price: 10000000000 }).success).toBe(false);
+  });
+});
+
+describe('FR-14: filterProducts', () => {
+  const dhal: Product = { ...base, id: 'a', name: 'Red dhal (loose)', category: 'Grocery' };
+  const elbow: Product = { ...base, id: 'b', name: 'PVC elbow 1/2"', category: 'Hardware', barcode: '111222' };
+  const hinge: Product = { ...base, id: 'c', name: 'Hinge', category: 'Hardware', barcode: 'AB-1234' };
+  const products = [base, dhal, elbow, hinge];
+
+  it('returns everything for an empty query and no category', () => {
+    expect(filterProducts(products, { query: '  ', category: null })).toHaveLength(4);
+  });
+
+  it('matches anywhere in the name, ignoring case', () => {
+    expect(filterProducts(products, { query: 'DHAL', category: null })).toEqual([dhal]);
+    expect(filterProducts(products, { query: 'elb', category: null })).toEqual([elbow]);
+  });
+
+  it('matches the barcode, ignoring case', () => {
+    expect(filterProducts(products, { query: '1112', category: null })).toEqual([elbow]);
+    expect(filterProducts(products, { query: 'ab-12', category: null })).toEqual([hinge]);
+  });
+
+  it('limits to the chosen category', () => {
+    expect(filterProducts(products, { query: '', category: 'Hardware' })).toEqual([elbow, hinge]);
+    expect(filterProducts(products, { query: 'dhal', category: 'Hardware' })).toEqual([]);
+  });
+
+  it('collapses repeated spaces in the query', () => {
+    expect(filterProducts(products, { query: 'red  dhal', category: null })).toEqual([dhal]);
+  });
+
+  // "ශ්‍රී" is ශ + ් + zero-width joiner + ර + ී. Escapes keep the joiner visible here.
+  const SRI_WITH_JOINER = 'ශ්‍රී';
+  const SRI_WITHOUT_JOINER = 'ශ්රී';
+
+  it('matches a Sinhala name saved with the zero-width joiner from a query typed without it', () => {
+    const tea: Product = { ...base, id: 'si', name: `${SRI_WITH_JOINER} ලංකා තේ` };
+    expect(filterProducts([...products, tea], { query: SRI_WITHOUT_JOINER, category: null })).toEqual([tea]);
+    expect(filterProducts([...products, tea], { query: SRI_WITH_JOINER, category: null })).toEqual([tea]);
+  });
+
+  it('matches a Tamil name', () => {
+    const oil: Product = { ...base, id: 'ta', name: 'தேங்காய் எண்ணெய்' };
+    expect(filterProducts([...products, oil], { query: 'எண்ணெய்', category: null })).toEqual([oil]);
+    expect(filterProducts([...products, oil], { query: 'தேங்காய்', category: null })).toEqual([oil]);
+  });
+});
+
+describe('listCategories', () => {
+  it('returns distinct categories in order and skips missing or blank ones', () => {
+    const products: Product[] = [
+      { ...base, category: 'Hardware' },
+      { ...base, category: 'Dairy' },
+      { ...base, category: 'Hardware' },
+      { ...base, category: null },
+      { ...base, category: '  ' },
+    ];
+    expect(listCategories(products)).toEqual(['Dairy', 'Hardware']);
   });
 });

@@ -70,3 +70,42 @@ export type NewProduct = z.output<typeof NewProductSchema>;
 export function isLowStock(product: Pick<Product, 'qty' | 'reorder_level'>): boolean {
   return product.reorder_level !== null && product.qty <= product.reorder_level;
 }
+
+export type ProductFilter = {
+  query: string;
+  category: string | null;
+};
+
+// Text for search only, never for display or saving. Sinhala conjuncts (ශ්‍රී, yansaya,
+// rakaransaya) are written with a zero-width joiner that some keyboards and CSV files
+// leave out, so zero-width characters are dropped. Spaces are collapsed and case ignored.
+export function normalizeForSearch(text: string): string {
+  return text
+    .normalize('NFC')
+    .replace(/[​-‍﻿]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+// FR-14: search matches anywhere in the name, or the barcode, ignoring case, as the user types.
+export function filterProducts(products: Product[], { query, category }: ProductFilter): Product[] {
+  const needle = normalizeForSearch(query);
+  return products.filter((product) => {
+    if (category !== null && product.category !== category) return false;
+    if (needle === '') return true;
+    return (
+      normalizeForSearch(product.name).includes(needle) ||
+      (product.barcode !== null && normalizeForSearch(product.barcode).includes(needle))
+    );
+  });
+}
+
+// Distinct categories in alphabetical order, for the category filter. Blank ones are skipped.
+export function listCategories(products: Product[]): string[] {
+  const categories = new Set<string>();
+  for (const product of products) {
+    if (product.category !== null && product.category.trim() !== '') categories.add(product.category);
+  }
+  return [...categories].sort((a, b) => a.localeCompare(b));
+}
