@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
+import { normalizeForSearch } from '@/shared/lib/search';
+import { UnitSchema } from '@/shared/types';
+
 // Field names follow the PRD (F2, FR-12) and the columns of products and stock_levels.
 // Cost price lives in the owner-only product_costs table and is not part of Product.
-export const UNITS = ['piece', 'pack', 'kg', 'g', 'litre', 'ml', 'metre', 'box'] as const;
-export const UnitSchema = z.enum(UNITS);
-export type Unit = z.infer<typeof UnitSchema>;
 
 // Largest value numeric(12,2) can hold.
 const MAX_MONEY = 9999999999.99;
@@ -75,18 +75,6 @@ export type ProductFilter = {
   query: string;
   category: string | null;
 };
-
-// Text for search only, never for display or saving. Sinhala conjuncts (ශ්‍රී, yansaya,
-// rakaransaya) are written with a zero-width joiner that some keyboards and CSV files
-// leave out, so zero-width characters are dropped. Spaces are collapsed and case ignored.
-export function normalizeForSearch(text: string): string {
-  return text
-    .normalize('NFC')
-    .replace(/[​-‍﻿]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
-}
 
 // FR-14: search matches anywhere in the name, or the barcode, ignoring case, as the user types.
 export function filterProducts(products: Product[], { query, category }: ProductFilter): Product[] {

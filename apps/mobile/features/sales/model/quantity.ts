@@ -1,4 +1,4 @@
-import { UNITS, type Unit } from '@/features/products';
+import { UNITS, type Unit } from '@/shared/types';
 
 const DECIMAL_UNITS: readonly Unit[] = UNITS.filter(
   (unit) => unit !== 'piece' && unit !== 'pack' && unit !== 'box',
