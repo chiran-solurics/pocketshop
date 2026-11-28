@@ -1,4 +1,15 @@
 {
+  "language": {
+    "label": "යෙදුමේ භාෂාව",
+    "english": "ඉංග්‍රීසි",
+    "sinhala": "සිංහල",
+    "tamil": "දෙමළ",
+    "short": {
+      "english": "ENGLISH",
+      "sinhala": "සිංහල",
+      "tamil": "தமிழ்"
+    }
+  },
   "common": {
     "loading": "පූරණය වෙමින්...",
     "retry": "නැවත උත්සාහ කරන්න",

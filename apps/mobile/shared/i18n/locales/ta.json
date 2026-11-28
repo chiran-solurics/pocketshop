@@ -1,4 +1,15 @@
 {
+  "language": {
+    "label": "செயலி மொழி",
+    "english": "ஆங்கிலம்",
+    "sinhala": "சிங்களம்",
+    "tamil": "தமிழ்",
+    "short": {
+      "english": "ENGLISH",
+      "sinhala": "සිංහල",
+      "tamil": "தமிழ்"
+    }
+  },
   "common": {
     "loading": "ஏற்றுகிறது...",
     "retry": "மீண்டும் முயற்சிக்கவும்",
