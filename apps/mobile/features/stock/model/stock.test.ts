@@ -1,0 +1,95 @@
+
+import {
+    StockProductSchema,
+    parseStockProducts,
+    isNegativeStock,
+} from './stock';
+
+const PRODUCT_ID = '6f1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f';
+const SHOP_ID = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+
+function row(
+    qty: number,
+    overrides: Record<string, unknown> = {},
+) {
+    return {
+        id: PRODUCT_ID,
+        shop_id: SHOP_ID,
+        name: 'Anchor 400g',
+        unit: 'pack',
+        stock_levels: { qty },
+        ...overrides,
+    };
+}
+
+describe('StockProductSchema', () => {
+    it('accepts positive stock quantities', () => {
+        expect(StockProductSchema.parse(row(10)).qty).toBe(10);
+    });
+
+    it('accepts zero stock quantities', () => {
+        expect(StockProductSchema.parse(row(0)).qty).toBe(0);
+    });
+
+    it('accepts negative stock quantities', () => {
+        expect(StockProductSchema.parse(row(-5)).qty).toBe(-5);
+    });
+
+    it('flattens the stock_levels quantity', () => {
+        const parsed = StockProductSchema.parse(row(4));
+
+        expect(parsed.qty).toBe(4);
+        expect(parsed).not.toHaveProperty('stock_levels');
+    });
+
+    it('rejects an invalid product unit', () => {
+        expect(
+            StockProductSchema.safeParse(row(4, { unit: 'dozen' })).success,
+        ).toBe(false);
+    });
+
+    it('rejects a missing stock_levels relationship', () => {
+        expect(
+            StockProductSchema.safeParse(row(4, { stock_levels: null })).success,
+        ).toBe(false);
+    });
+});
+
+describe('parseStockProducts', () => {
+    it('keeps valid products and skips invalid products', () => {
+        const { products, skipped } = parseStockProducts([
+            row(5),
+            row(-2, {
+                id: '7a1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f',
+            }),
+            row(3, { unit: 'dozen' }),
+        ]);
+
+        expect(products).toHaveLength(2);
+        expect(products.map((product) => product.qty)).toEqual([5, -2]);
+        expect(skipped).toBe(1);
+    });
+
+    it('counts a product without a stock relationship as skipped', () => {
+        const { products, skipped } = parseStockProducts([
+            row(5),
+            row(0, { stock_levels: null }),
+        ]);
+
+        expect(products).toHaveLength(1);
+        expect(skipped).toBe(1);
+    });
+});
+
+describe('isNegativeStock', () => {
+    it('returns true for negative quantities', () => {
+        expect(isNegativeStock(-1)).toBe(true);
+        expect(isNegativeStock(-10)).toBe(true);
+    });
+
+    it('returns false for zero and positive quantities', () => {
+        expect(isNegativeStock(0)).toBe(false);
+        expect(isNegativeStock(1)).toBe(false);
+        expect(isNegativeStock(100)).toBe(false);
+    });
+});
