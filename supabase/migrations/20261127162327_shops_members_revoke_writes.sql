@@ -15,5 +15,9 @@ revoke insert, delete on public.shops from authenticated;
 -- shop_members: read only from the app.
 revoke insert, update, delete on public.shop_members from authenticated;
 
+-- Postgres 17 MAINTAIN (LOCK TABLE, VACUUM, REINDEX ...) came with Supabase's defaults;
+-- the app never needs it, and LOCK TABLE could stall every shop's writes.
+revoke maintain on public.shops, public.shop_members from authenticated;
+
 -- anon has no policy or flow on either table, so it gets nothing.
 revoke all on public.shops, public.shop_members from anon;

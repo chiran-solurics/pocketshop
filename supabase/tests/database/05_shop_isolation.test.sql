@@ -2,13 +2,14 @@
 -- can never read or change another shop's data, and the database enforces it.
 --
 -- The checks read the catalog, so a new table is covered as soon as its migration
--- lands: it must follow rules A1 to A10 and pass the cross-shop checks in B. plan(n)
+-- lands: it must follow rules A1 to A7 (with their b, c and d sub-rules) and pass the
+-- cross-shop checks in B. plan(n)
 -- stays fixed as tables are added, because each rule is one check over all tables.
 --
 -- Inserting into another shop is tested per table (01, 03, 04 and later files): a
 -- generic insert cannot fill each table's required columns.
 begin;
-select plan(18);
+select plan(19);
 
 -- ---------------------------------------------------------------- definitions
 -- Tables in public that are not shop data. Keep this list short and explain each entry.
@@ -38,7 +39,8 @@ grant select, insert on findings to authenticated;
 -- ---------------------------------------------------------------- A. rules for every table
 
 -- A1. Every shop table has shop_id uuid not null and its own foreign key on shop_id
--- alone to shops(id). Composite keys such as (shop_id, product_id) do not count.
+-- alone to shops(id). Composite keys such as (shop_id, product_id) do not count, and
+-- neither does a NOT VALID key, which existing rows were never checked against.
 select is_empty($$
   select k.tbl::text
     from key_tables k
@@ -50,7 +52,7 @@ select is_empty($$
                and a.attnotnull and not a.attisdropped)
           or not exists (
             select 1 from pg_constraint f
-             where f.contype = 'f'
+             where f.contype = 'f' and f.convalidated
                and f.conrelid = ('public.' || quote_ident(k.tbl))::regclass
                and f.confrelid = 'public.shops'::regclass
                and f.conkey = array[(select a.attnum from pg_attribute a
@@ -68,7 +70,7 @@ select is_empty($$
      and not exists (
        select 1 from pg_index i
         where i.indrelid = ('public.' || quote_ident(k.tbl))::regclass
-          and i.indpred is null
+          and i.indpred is null and i.indisvalid
           and i.indkey[0] = (select a.attnum from pg_attribute a
                               where a.attrelid = i.indrelid and a.attname = 'shop_id'))
 $$, 'A1b: every shop table has an index starting with shop_id');
@@ -100,10 +102,10 @@ select is_empty($$
   select c.relname || ' ' || r.role || ' ' || pr.priv
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
          cross join (values ('anon'), ('authenticated')) r (role)
-         cross join (values ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')) pr (priv)
+         cross join (values ('TRUNCATE'), ('REFERENCES'), ('TRIGGER'), ('MAINTAIN')) pr (priv)
    where n.nspname = 'public' and c.relkind in ('r', 'p')
      and has_table_privilege(r.role, c.oid, pr.priv)
-$$, 'A4: anon and authenticated have no TRUNCATE, REFERENCES or TRIGGER on any table');
+$$, 'A4: anon and authenticated have no TRUNCATE, REFERENCES, TRIGGER or MAINTAIN on any table');
 
 -- has_table_privilege checks the table-level grant only, so column-level grants (the
 -- editable columns of shops, products, stock_levels, categories and product_costs, and
@@ -132,6 +134,31 @@ select is_empty($$
      and has_table_privilege('anon', c.oid, 'SELECT')
 $$, 'A4b: anon has no SELECT on any table');
 
+-- A4d. Column-level grants, which has_table_privilege (A4, A4b) does not see. Lists
+-- every (table, role, privilege) granted on some columns but not on the table, and
+-- compares it with the reviewed list below. shop_members must stay with no write
+-- grant at all (members are written only by functions), and anon must never get a
+-- column-level SELECT.
+select is_empty($$
+  select c.relname || ' ' || r.role || ' ' || pr.priv
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+         cross join (values ('anon'), ('authenticated')) r (role)
+         cross join (values ('SELECT'), ('INSERT'), ('UPDATE')) pr (priv)
+   where n.nspname = 'public' and c.relkind in ('r', 'p')
+     and has_any_column_privilege(r.role, c.oid, pr.priv)
+     and not has_table_privilege(r.role, c.oid, pr.priv)
+     and (c.relname, r.role, pr.priv) not in (values
+       ('shops'::name,    'authenticated', 'UPDATE'),
+       ('products',       'authenticated', 'INSERT'),
+       ('products',       'authenticated', 'UPDATE'),
+       ('stock_levels',   'authenticated', 'UPDATE'),
+       ('product_costs',  'authenticated', 'INSERT'),
+       ('product_costs',  'authenticated', 'UPDATE'),
+       ('categories',     'authenticated', 'INSERT'),
+       ('categories',     'authenticated', 'UPDATE'),
+       ('waitlist',       'anon',          'INSERT'))
+$$, 'A4d: column-level grants match the reviewed list');
+
 -- A4c. A row's shop can never be changed from the app: no UPDATE on shop_id (or on id
 -- for shops), at table or column level.
 select is_empty($$
@@ -146,7 +173,7 @@ $$, 'A4c: anon and authenticated cannot update shop_id (id on shops)');
 select is_empty($$
   select n.nspname || '.' || p.proname || '(' || oidvectortypes(p.proargtypes) || ')'
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where p.prosecdef and n.nspname in ('public', 'app')
+   where p.prosecdef and n.nspname in ('public', 'app', 'graphql_public')
      and n.nspname || '.' || p.proname || '(' || oidvectortypes(p.proargtypes) || ')' not in (
        'public.register_shop(text, text)',
        'app.is_member(uuid)',
@@ -159,7 +186,7 @@ $$, 'A5: every security definer function is in the reviewed allowlist');
 select is_empty($$
   select n.nspname || '.' || p.proname || '(' || oidvectortypes(p.proargtypes) || ')'
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where p.prosecdef and n.nspname in ('public', 'app')
+   where p.prosecdef and n.nspname in ('public', 'app', 'graphql_public')
      and (not coalesce(p.proconfig, '{}') @> array['search_path=""']
           or has_function_privilege('anon', p.oid, 'EXECUTE'))
 $$, 'A5b: every security definer function sets search_path and is closed to anon');
@@ -168,29 +195,34 @@ $$, 'A5b: every security definer function sets search_path and is closed to anon
 -- the same position, as (shop_id, product_id) references products (shop_id, id) does.
 -- This stops a row in shop B pointing at shop A's product, for future tables such as
 -- sale_lines or credit_entries. Keys to shops itself are covered by A1.
+-- A NOT VALID key counts as a violation: existing rows were never checked against it.
 select is_empty($$
   select f.conrelid::regclass || '.' || f.conname
     from pg_constraint f
     join key_tables src on ('public.' || quote_ident(src.tbl))::regclass = f.conrelid
     join key_tables dst on ('public.' || quote_ident(dst.tbl))::regclass = f.confrelid
    where f.contype = 'f' and src.tbl <> 'shops' and dst.tbl <> 'shops'
-     and not exists (
+     and (not f.convalidated or not exists (
        select 1 from generate_subscripts(f.conkey, 1) i
         where f.conkey[i] = (select a.attnum from pg_attribute a
                               where a.attrelid = f.conrelid and a.attname = 'shop_id')
           and f.confkey[i] = (select a.attnum from pg_attribute a
-                               where a.attrelid = f.confrelid and a.attname = 'shop_id'))
-$$, 'A6: foreign keys between shop tables carry shop_id');
+                               where a.attrelid = f.confrelid and a.attname = 'shop_id')))
+$$, 'A6: foreign keys between shop tables carry shop_id and are validated');
 
 -- A7. Views run with their owner's rights unless security_invoker is set, which would
 -- skip RLS. Materialized views and foreign tables have no RLS at all, so the app roles
--- must not read them.
+-- must not read them. Postgres keeps the option as written, so every spelling of true
+-- is accepted.
 select is_empty($$
-  select c.relname::text
+  select n.nspname || '.' || c.relname
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
-   where n.nspname = 'public'
+   where n.nspname in ('public', 'app', 'graphql_public')
      and (   (c.relkind = 'v'
-              and not coalesce(c.reloptions, '{}') && array['security_invoker=true', 'security_invoker=on'])
+              and not exists (
+                select 1 from unnest(coalesce(c.reloptions, '{}')) opt
+                 where lower(opt) in ('security_invoker=true', 'security_invoker=on',
+                                      'security_invoker=1', 'security_invoker=yes')))
           or (c.relkind in ('m', 'f')
               and (has_table_privilege('anon', c.oid, 'SELECT')
                    or has_table_privilege('authenticated', c.oid, 'SELECT'))))
