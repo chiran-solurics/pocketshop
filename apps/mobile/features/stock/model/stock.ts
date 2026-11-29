@@ -1,7 +1,8 @@
 
 import { z } from 'zod';
 
-import { UNITS } from '@/features/products/model/product';
+import { normalizeForSearch } from '@/shared/lib/search';
+import { UNITS } from '@/shared/types';
 
 export const StockProductSchema = z.object({
     id: z.guid(),
@@ -16,9 +17,7 @@ export const StockProductSchema = z.object({
     qty: stock_levels.qty,
 }));
 
-export type StockProduct = z.output<
-    typeof StockProductSchema
->;
+export type StockProduct = z.output<typeof StockProductSchema>;
 
 export function parseStockProducts(
     rows: readonly unknown[],
@@ -44,4 +43,33 @@ export function parseStockProducts(
 
 export function isNegativeStock(qty: number): boolean {
     return qty < 0;
+}
+
+export type StockStatus = 'negative' | 'outOfStock' | 'inStock';
+
+export function getStockStatus(qty: number): StockStatus {
+    if (isNegativeStock(qty)) {
+        return 'negative';
+    }
+
+    if (qty === 0) {
+        return 'outOfStock';
+    }
+
+    return 'inStock';
+}
+
+export function filterStockProducts(
+    products: readonly StockProduct[],
+    query: string,
+): StockProduct[] {
+    const normalizedQuery = normalizeForSearch(query);
+
+    if (!normalizedQuery) {
+        return [...products];
+    }
+
+    return products.filter((product) =>
+        normalizeForSearch(product.name).includes(normalizedQuery),
+    );
 }

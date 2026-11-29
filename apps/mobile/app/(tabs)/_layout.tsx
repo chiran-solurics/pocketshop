@@ -26,8 +26,9 @@ export default function TabsLayout() {
 
       <Tabs.Screen
         name="stock"
-        options={{ title: 'Stock' }}
+        options={{ title: t('tabs.stock') }}
       />
+
 
       <Tabs.Screen
         name="naya"

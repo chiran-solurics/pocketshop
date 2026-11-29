@@ -3,6 +3,8 @@ import {
     StockProductSchema,
     parseStockProducts,
     isNegativeStock,
+    filterStockProducts,
+    getStockStatus,
 } from './stock';
 
 const PRODUCT_ID = '6f1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f';
@@ -91,5 +93,73 @@ describe('isNegativeStock', () => {
         expect(isNegativeStock(0)).toBe(false);
         expect(isNegativeStock(1)).toBe(false);
         expect(isNegativeStock(100)).toBe(false);
+    });
+});
+
+describe('getStockStatus', () => {
+    it('returns negative for negative quantities', () => {
+        expect(getStockStatus(-1)).toBe('negative');
+        expect(getStockStatus(-10)).toBe('negative');
+    });
+
+    it('returns outOfStock for zero quantity', () => {
+        expect(getStockStatus(0)).toBe('outOfStock');
+    });
+
+    it('returns inStock for positive quantities', () => {
+        expect(getStockStatus(1)).toBe('inStock');
+        expect(getStockStatus(100)).toBe('inStock');
+    });
+});
+
+describe('filterStockProducts', () => {
+    const products = [
+        StockProductSchema.parse(row(5)),
+        StockProductSchema.parse(
+            row(-2, {
+                id: '7a1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f',
+                name: 'Red Dhal',
+            }),
+        ),
+        StockProductSchema.parse(
+            row(10, {
+                id: '8a1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f',
+                name: ' தேங்காய் எண்ணெய்',
+            }),
+        ),
+        StockProductSchema.parse(
+            row(3, {
+                id: '9a1c2c3e-1b2a-4c3d-8e4f-5a6b7c8d9e0f',
+                name: 'ශ්‍රී ලංකා තේ',
+            }),
+        ),
+    ];
+
+    it('returns all products for an empty query', () => {
+        expect(filterStockProducts(products, '')).toEqual(products);
+        expect(filterStockProducts(products, '   ')).toEqual(products);
+    });
+
+    it('matches product names ignoring case', () => {
+        expect(filterStockProducts(products, 'RED DHAL')).toEqual([products[1]]);
+    });
+
+    it('matches partial product names', () => {
+        expect(filterStockProducts(products, 'chor')).toEqual([products[0]]);
+        expect(filterStockProducts(products, 'Anchor')).toEqual([products[0]]);
+        expect(filterStockProducts(products, 'xyz')).toEqual([]);
+    });
+
+    it('normalizes repeated spaces in the query', () => {
+        expect(filterStockProducts(products, 'Red   Dhal')).toEqual([products[1]]);
+    });
+
+    it('matches Sinhala names with or without zero-width joiners', () => {
+        expect(filterStockProducts(products, 'ශ්රී ලංකා තේ')).toEqual([products[3]]);
+        expect(filterStockProducts(products, 'ශ්‍රී ලංකා තේ')).toEqual([products[3]]);
+    });
+
+    it('matches Tamil product names', () => {
+        expect(filterStockProducts(products, 'எண்ணெய்')).toEqual([products[2]]);
     });
 });

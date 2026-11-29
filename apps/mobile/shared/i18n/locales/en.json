@@ -8,6 +8,7 @@
   "tabs": {
     "sales": "Sales",
     "products": "Products",
+    "stock": "Stock",
     "naya": "Naya book",
     "reports": "Reports"
   },
@@ -19,6 +20,18 @@
     "allCategories": "All",
     "noMatches": "No products match your search.",
     "clearSearch": "Clear search"
+  },
+  "stock": {
+    "title": "Stock",
+    "empty": "No stock items available.",
+    "searchPlaceholder": "Search stock items...",
+    "searchAccessibilityLabel": "Search stock items",
+    "clearSearch": "Clear search",
+    "noMatches": "No matching stock items found.",
+    "negative": "Negative stock",
+    "outOfStock": "Out of stock",
+    "inStock": "In stock",
+    "available": "Available: {{qty}} {{unit}}"
   },
   "comingSoon": "Coming soon",
   "sync": {

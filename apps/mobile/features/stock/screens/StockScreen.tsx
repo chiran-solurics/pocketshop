@@ -1,9 +1,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
-import { TextInput, View } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
+import { ProductSearchBar } from '@/features/products/components/ProductSearchBar';
 import { useTranslation } from '@/shared/i18n';
 import {
   EmptyState,
@@ -13,6 +13,8 @@ import {
   Text,
 } from '@/shared/ui';
 
+import { StockRow } from '../components/StockRow';
+import { filterStockProducts } from '../model/stock';
 import {
   NOT_SIGNED_IN,
   useStockStore,
@@ -31,94 +33,72 @@ export function StockScreen() {
   } = useStockStore();
 
   const [query, setQuery] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     void fetchStock(shopId);
   }, [fetchStock, shopId]);
 
-  const visibleProducts = useMemo(() => {
-    const search = query.trim().toLowerCase();
+  const visibleProducts = useMemo(
+    () => filterStockProducts(products, query),
+    [products, query],
+  );
 
-    if (!search) return products;
+  const handleRefresh = async () => {
+    setRefreshing(true);
 
-    return products.filter((product) =>
-      product.name.toLowerCase().includes(search)
-    );
-  }, [products, query]);
+    try {
+      await fetchStock(shopId, { silent: true });
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   return (
-    <Screen>
-      <View className="flex-1 px-4 py-4">
-        <Text variant="heading" className="mb-4">
-          Stock
-        </Text>
+    <Screen className="flex-1 px-4 py-4">
+      <Text variant="heading" className="mb-4">
+        {t('stock.title')}
+      </Text>
 
-        {loading ? (
-          <LoadingState message={t('common.loading')} />
-        ) : error ? (
-          <ErrorState
-            message={
-              error === NOT_SIGNED_IN
-                ? t('common.notSignedIn')
-                : t('common.error')
-            }
-            retryLabel={t('common.retry')}
-            onRetry={() => void fetchStock(shopId)}
+      {loading ? (
+        <LoadingState message={t('common.loading')} />
+      ) : error ? (
+        <ErrorState
+          message={
+            error === NOT_SIGNED_IN
+              ? t('common.notSignedIn')
+              : t('common.error')
+          }
+          retryLabel={t('common.retry')}
+          onRetry={() => void fetchStock(shopId)}
+        />
+      ) : products.length === 0 ? (
+        <EmptyState message={t('stock.empty')} />
+      ) : (
+        <>
+          <ProductSearchBar
+            value={query}
+            onChange={setQuery}
+            placeholder={t('stock.searchPlaceholder')}
+            clearLabel={t('stock.clearSearch')}
           />
-        ) : products.length === 0 ? (
-          <EmptyState message="No stock items available." />
-        ) : (
-          <>
-            <View className="mb-4 rounded-lg border border-gray-300 px-3 py-2">
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Search stock items..."
-                autoCapitalize="none"
-              />
-            </View>
 
-            {visibleProducts.length === 0 ? (
-              <EmptyState message="No matching stock items found." />
-            ) : (
-              <FlashList
-                data={visibleProducts}
-                keyExtractor={(item) => item.id}
-                keyboardShouldPersistTaps="handled"
-                renderItem={({ item }) => (
-                  <View className="mb-3 rounded-xl border border-gray-200 p-4">
-                    <View className="flex-row items-center justify-between">
-                      <Text className="font-semibold">
-                        {item.name}
-                      </Text>
-
-                      <Text
-                        className={
-                          item.qty < 0
-                            ? 'text-red-600'
-                            : item.qty === 0
-                              ? 'text-amber-600'
-                              : 'text-green-600'
-                        }
-                      >
-                        {item.qty < 0
-                          ? 'Negative Stock'
-                          : item.qty === 0
-                            ? 'Out of Stock'
-                            : 'In Stock'}
-                      </Text>
-                    </View>
-
-                    <Text variant="caption" className="mt-2">
-                      Available: {item.qty} {item.unit}
-                    </Text>
-                  </View>
-                )}
-              />
-            )}
-          </>
-        )}
-      </View>
+          {visibleProducts.length === 0 ? (
+            <EmptyState message={t('stock.noMatches')} />
+          ) : (
+            <FlashList
+              data={visibleProducts}
+              keyExtractor={(item) => item.id}
+              keyboardShouldPersistTaps="handled"
+              refreshing={refreshing}
+              onRefresh={() => void handleRefresh()}
+              renderItem={({ item }) => (
+                <StockRow product={item} />
+              )}
+            />
+          )}
+        </>
+      )}
     </Screen>
   );
 }

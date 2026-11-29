@@ -8,6 +8,7 @@
   "tabs": {
     "sales": "විකුණුම්",
     "products": "භාණ්ඩ",
+    "stock": "තොග",
     "naya": "ණය පොත",
     "reports": "වාර්තා"
   },
@@ -19,6 +20,18 @@
     "allCategories": "සියල්ල",
     "noMatches": "ඔබේ සෙවීමට ගැළපෙන භාණ්ඩ නැත.",
     "clearSearch": "සෙවීම හිස් කරන්න"
+  },
+  "stock": {
+    "title": "තොගය",
+    "empty": "තොග අයිතම නොමැත.",
+    "searchPlaceholder": "තොග අයිතම සොයන්න...",
+    "searchAccessibilityLabel": "තොග අයිතම සෙවීම",
+    "clearSearch": "සෙවීම හිස් කරන්න",
+    "noMatches": "ඔබගේ සෙවීමට ගැළපෙන තොග අයිතම හමු නොවීය.",
+    "negative": "ඍණ තොගය",
+    "outOfStock": "තොග අවසන්",
+    "inStock": "තොගයේ ඇත",
+    "available": "පවතින ප්‍රමාණය: {{qty}} {{unit}}"
   },
   "comingSoon": "ළඟදීම",
   "sync": {
