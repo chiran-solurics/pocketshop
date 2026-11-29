@@ -126,13 +126,21 @@ select ok(not has_table_privilege('authenticated', 'public.products', 'UPDATE')
           and has_any_column_privilege('authenticated', 'public.products', 'UPDATE'),
   'A4: column-level grants are not counted as table-level grants');
 
--- A4b. anon reads no table in public. (waitlist is insert-only for anon.)
+-- A4b. anon reads no table in public. (waitlist is insert-only for anon.) And no app
+-- user reads a table outside the shop data (not_shop_tables except shops, so today
+-- waitlist), at table or column level: waitlist holds sign-up names, phones and emails.
 select is_empty($$
-  select c.relname::text
+  select c.relname || ' anon'
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind in ('r', 'p')
      and has_table_privilege('anon', c.oid, 'SELECT')
-$$, 'A4b: anon has no SELECT on any table');
+  union all
+  select t.tbl || ' authenticated'
+    from not_shop_tables t
+   where t.tbl <> 'shops'
+     and (has_table_privilege('authenticated', ('public.' || quote_ident(t.tbl))::regclass, 'SELECT')
+          or has_any_column_privilege('authenticated', ('public.' || quote_ident(t.tbl))::regclass, 'SELECT'))
+$$, 'A4b: anon has no SELECT on any table, and authenticated cannot read waitlist');
 
 -- A4d. Column-level grants, which has_table_privilege (A4, A4b) does not see. Lists
 -- every (table, role, privilege) granted on some columns but not on the table, and
@@ -143,7 +151,7 @@ select is_empty($$
   select c.relname || ' ' || r.role || ' ' || pr.priv
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
          cross join (values ('anon'), ('authenticated')) r (role)
-         cross join (values ('SELECT'), ('INSERT'), ('UPDATE')) pr (priv)
+         cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('REFERENCES')) pr (priv)
    where n.nspname = 'public' and c.relkind in ('r', 'p')
      and has_any_column_privilege(r.role, c.oid, pr.priv)
      and not has_table_privilege(r.role, c.oid, pr.priv)
@@ -221,8 +229,7 @@ select is_empty($$
      and (   (c.relkind = 'v'
               and not exists (
                 select 1 from unnest(coalesce(c.reloptions, '{}')) opt
-                 where lower(opt) in ('security_invoker=true', 'security_invoker=on',
-                                      'security_invoker=1', 'security_invoker=yes')))
+                 where lower(opt) ~ '^security_invoker=(t|tr|tru|true|y|ye|yes|on|1)$'))
           or (c.relkind in ('m', 'f')
               and (has_table_privilege('anon', c.oid, 'SELECT')
                    or has_table_privilege('authenticated', c.oid, 'SELECT'))))
@@ -286,8 +293,10 @@ end $$;
 
 -- ---------------------------------------------------------------- Owner A
 -- B3b. Positive control: Owner A can read their own rows in every table, including the
--- owner-only ones. So B4 and B5 below pass because of isolation, not because the
--- helpers or grants are broken for everyone.
+-- owner-only ones. It proves reads only, so it guards B4: Owner B sees nothing because
+-- of isolation, not because the helpers or grants are broken for everyone. B5's
+-- blocked writes are backed by the per-table write tests in 01, 03 and 04, and by A4
+-- and A4d for grants.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 do $$
@@ -323,7 +332,9 @@ begin
       execute format('select count(*) from public.%I where %I = $1', r.tbl, r.key) into n using shop_a;
       if n > 0 then insert into findings values ('read', r.tbl); end if;
     exception when insufficient_privilege then
-      null; -- no select grant at all: nothing leaks
+      -- Safe to skip: A4d limits column-level SELECT to the reviewed list, and B3b
+      -- proves Owner A can read every table, so a 42501 here is not a broken check.
+      null;
     end;
   end loop;
 end $$;
