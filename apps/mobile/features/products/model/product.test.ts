@@ -1,3 +1,5 @@
+import type { Unit } from '@/shared/types';
+
 import {
   allowsDecimals,
   EMPTY_PRODUCT_FORM,
@@ -9,7 +11,6 @@ import {
   parseProducts,
   ProductSchema,
   type Product,
-  type Unit,
 } from './product';
 
 const base: Product = {
@@ -274,6 +275,18 @@ describe('FR-12: parseProductForm', () => {
     });
     expect(parseProductForm(shopId, { ...filled, unit: 'box', reorder_level: '3' }).errors).toBeNull();
     expect(parseProductForm(shopId, { ...filled, unit: 'kg', reorder_level: '2.5' }).errors).toBeNull();
+  });
+
+  it('shows the whole-number error together with other field errors', () => {
+    expect(
+      parseProductForm(shopId, { ...filled, selling_price: '', unit: 'piece', reorder_level: '2.5' }).errors,
+    ).toEqual({ selling_price: true, reorder_level: true });
+  });
+
+  it('accepts numbers typed with a leading or trailing decimal point, but not a lone point', () => {
+    expect(parseProductForm(shopId, { ...filled, selling_price: '.5' }).data?.selling_price).toBe(0.5);
+    expect(parseProductForm(shopId, { ...filled, selling_price: '250.' }).data?.selling_price).toBe(250);
+    expect(parseProductForm(shopId, { ...filled, selling_price: '.' }).errors).toEqual({ selling_price: true });
   });
 });
 

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { normalizeForSearch } from '@/shared/lib/search';
-import { UnitSchema } from '@/shared/types';
+import { UnitSchema, type Unit } from '@/shared/types';
 
 // Field names follow the PRD (F2, FR-12) and the columns of products and stock_levels.
 // Cost price lives in the owner-only product_costs table and is not part of Product.
@@ -63,23 +63,19 @@ const blankToNull = (value: unknown) =>
   value === undefined || (typeof value === 'string' && value.trim() === '') ? null : value;
 
 // Writes: strict, matching FR-12 and the column types, and trimmed before saving.
-export const NewProductSchema = z
-  .object({
-    shop_id: z.guid(),
-    name: z.string().trim().min(1).max(120),
-    selling_price: z.number().positive().multipleOf(0.01).max(MAX_MONEY),
-    unit: UnitSchema.default('piece'),
-    barcode: z.preprocess(blankToNull, z.string().trim().min(1).nullable()),
-    category_id: z.guid().nullable().default(null),
-    // Saved to product_costs (owner-only) and stock_levels by create_product.
-    cost_price: z.number().nonnegative().multipleOf(0.01).max(MAX_MONEY).nullable().default(null),
-    reorder_level: z.number().nonnegative().multipleOf(0.001).max(MAX_QTY).nullable().default(null),
-  })
-  .superRefine((p, ctx) => {
-    if (p.reorder_level !== null && !allowsDecimals(p.unit) && !Number.isInteger(p.reorder_level)) {
-      ctx.addIssue({ code: 'custom', path: ['reorder_level'], message: 'whole_number_unit' });
-    }
-  });
+// The whole-number rule for piece, pack and box lives in parseProductForm, because Zod
+// skips an object's refinements while any field has an error.
+export const NewProductSchema = z.object({
+  shop_id: z.guid(),
+  name: z.string().trim().min(1).max(120),
+  selling_price: z.number().positive().multipleOf(0.01).max(MAX_MONEY),
+  unit: UnitSchema.default('piece'),
+  barcode: z.preprocess(blankToNull, z.string().trim().min(1).nullable()),
+  category_id: z.guid().nullable().default(null),
+  // Saved to product_costs (owner-only) and stock_levels by create_product.
+  cost_price: z.number().nonnegative().multipleOf(0.01).max(MAX_MONEY).nullable().default(null),
+  reorder_level: z.number().nonnegative().multipleOf(0.001).max(MAX_QTY).nullable().default(null),
+});
 export type NewProduct = z.output<typeof NewProductSchema>;
 
 // What the Add product form holds: text exactly as typed, plus the chosen unit and category.
@@ -106,11 +102,12 @@ export const EMPTY_PRODUCT_FORM: ProductForm = {
   reorder_level: '',
 };
 
-// Digits, optionally with correctly placed thousands commas, and at most one decimal point.
-const NUMBER_TEXT = /^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/;
+// At least one digit; digits with optional correctly placed thousands commas, and at most
+// one decimal point. ".5" and "250." are allowed because people type them on a decimal pad.
+const NUMBER_TEXT = /^(?=.*\d)(\d+|\d{1,3}(,\d{3})+)?(\.\d*)?$/;
 
 // A blank number field is "not set" (null). Anything that is not a plain number, such as
-// "1e3", "0x10" or "1,2,3", becomes NaN so validation rejects it.
+// "1e3", "0x10", "1,2,3" or a lone ".", becomes NaN so validation rejects it.
 function toNumberOrNull(text: string): number | null {
   const trimmed = text.trim();
   if (trimmed === '') return null;
@@ -124,6 +121,7 @@ export function parseProductForm(
   shopId: string,
   form: ProductForm,
 ): { data: NewProduct; errors: null } | { data: null; errors: ProductFormErrors } {
+  const reorderLevel = toNumberOrNull(form.reorder_level);
   const parsed = NewProductSchema.safeParse({
     shop_id: shopId,
     name: form.name,
@@ -132,10 +130,17 @@ export function parseProductForm(
     unit: form.unit,
     barcode: form.barcode,
     category_id: form.category_id,
-    reorder_level: toNumberOrNull(form.reorder_level),
+    reorder_level: reorderLevel,
   });
-  if (parsed.success) return { data: parsed.data, errors: null };
-  const errors: ProductFormErrors = {};
+  // Checked here, not in the schema, so it shows together with any other field errors.
+  const needsWholeNumber =
+    reorderLevel !== null &&
+    Number.isFinite(reorderLevel) &&
+    !allowsDecimals(form.unit) &&
+    !Number.isInteger(reorderLevel);
+  if (parsed.success && !needsWholeNumber) return { data: parsed.data, errors: null };
+  const errors: ProductFormErrors = needsWholeNumber ? { reorder_level: true } : {};
+  if (parsed.success) return { data: null, errors };
   for (const issue of parsed.error.issues) {
     const field = issue.path[0];
     if (typeof field === 'string' && FORM_FIELDS.has(field)) errors[field as ProductFormField] = true;
