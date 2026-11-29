@@ -8,6 +8,7 @@ import type { NewProduct, Product } from '../model/product';
 // Error codes the screen turns into translated text.
 export const NOT_SIGNED_IN = 'not_signed_in';
 export const BARCODE_TAKEN = productApi.BARCODE_TAKEN;
+export const NOT_OWNER = productApi.NOT_OWNER;
 
 type ProductState = {
   products: Product[];
@@ -23,8 +24,9 @@ type ProductState = {
   // Name of the product that already uses the barcode, when saveError is BARCODE_TAKEN.
   barcodeTakenBy: string | null;
   clearSaveError: () => void;
-  // Resolves true when the product was saved.
-  createProduct: (shopId: string | null, draft: NewProduct) => Promise<boolean>;
+  // Resolves true when the product was saved. productId is made once per form, so
+  // saving the same form again after a lost reply never creates a duplicate.
+  createProduct: (shopId: string | null, productId: string, draft: NewProduct) => Promise<boolean>;
 };
 
 export const useProductStore = create<ProductState>((set, get) => ({
@@ -57,7 +59,7 @@ export const useProductStore = create<ProductState>((set, get) => ({
   saveError: null,
   barcodeTakenBy: null,
   clearSaveError: () => set({ saveError: null, barcodeTakenBy: null }),
-  createProduct: async (shopId, draft) => {
+  createProduct: async (shopId, productId, draft) => {
     if (!shopId) {
       set({ saveError: NOT_SIGNED_IN, barcodeTakenBy: null });
       return false;
@@ -66,19 +68,19 @@ export const useProductStore = create<ProductState>((set, get) => ({
 
     // FR-12: name the product that already has this barcode, before trying to save.
     if (draft.barcode !== null) {
-      const taken = await productApi.findNameByBarcode(shopId, draft.barcode);
+      const taken = await productApi.findNameByBarcode(shopId, draft.barcode, productId);
       if (taken.error === null && taken.data !== null) {
         set({ saving: false, saveError: BARCODE_TAKEN, barcodeTakenBy: taken.data });
         return false;
       }
     }
 
-    const result = await productApi.create(shopId, draft);
+    const result = await productApi.create(shopId, productId, draft);
     if (result.error !== null) {
       // Another phone may have used the barcode in the meantime: look the name up again.
       let takenBy: string | null = null;
       if (result.error === BARCODE_TAKEN && draft.barcode !== null) {
-        const taken = await productApi.findNameByBarcode(shopId, draft.barcode);
+        const taken = await productApi.findNameByBarcode(shopId, draft.barcode, productId);
         takenBy = taken.data ?? null;
       }
       set({ saving: false, saveError: result.error, barcodeTakenBy: takenBy });

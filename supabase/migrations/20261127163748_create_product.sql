@@ -2,6 +2,9 @@
 -- reorder level in one transaction, so a dropped connection can never leave a product
 -- half-saved. The app calls this instead of writing to the three tables itself.
 --
+-- Calling it again with the same p_id (a retry after a lost reply) returns that id and
+-- saves nothing new.
+--
 -- Errors:
 --   PS401  the caller is not the Owner of p_shop_id
 --   PS409  another live product in the shop already uses p_barcode
@@ -34,6 +37,12 @@ begin
     values (v_id, p_shop_id, p_name, p_selling_price, coalesce(p_unit, 'piece'), p_barcode, p_category_id);
   exception when unique_violation then
     get stacked diagnostics v_constraint = constraint_name;
+    -- A retry of a save whose reply was lost: the product is already there, so return it
+    -- instead of creating a duplicate or reporting its own barcode as taken.
+    if v_constraint = 'products_pkey'
+       and exists (select 1 from public.products where id = v_id and shop_id = p_shop_id) then
+      return v_id;
+    end if;
     if v_constraint = 'products_shop_barcode_active' then
       raise exception 'Barcode is already used by another product' using errcode = 'PS409';
     end if;
@@ -45,7 +54,8 @@ begin
     values (p_shop_id, v_id, p_cost_price);
   end if;
 
-  -- The stock row was created by the products_create_stock_level trigger above.
+  -- The stock row was created by the products_create_stock_level trigger
+  -- (see 20261125191903_products_stock.sql).
   if p_reorder_level is not null then
     update public.stock_levels
        set reorder_level = p_reorder_level

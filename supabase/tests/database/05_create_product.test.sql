@@ -1,7 +1,7 @@
 -- create_product saves a product, its cost and its reorder level in one transaction,
 -- for the shop's Owner only (PS-51, FR-12, FR-70, FR-73).
 begin;
-select plan(14);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'owner.a@pocketshop.test'),
@@ -50,6 +50,22 @@ select is_empty($$ select 1 from public.product_costs where product_id = (select
   'no cost price means no product_costs row');
 select results_eq($$ select reorder_level from public.stock_levels where product_id = (select v from ids where k = 'dhal') $$,
   $$ values (null::numeric) $$, 'no reorder level leaves it empty');
+
+-- A retry after a lost reply sends the same id again.
+select is(
+  public.create_product((select v from ids where k = 'shop_a'), (select v from ids where k = 'soap'),
+    'Sunlight soap', 150, 'piece', '4790000000011', null, 120, 5),
+  (select v from ids where k = 'soap'),
+  'calling it again with the same id (and barcode) returns that id');
+select is(
+  public.create_product((select v from ids where k = 'shop_a'), (select v from ids where k = 'dhal'),
+    'Red dhal', 380, 'kg', null, null, null, null),
+  (select v from ids where k = 'dhal'),
+  'calling it again with the same id (no barcode) returns that id');
+select results_eq($$ select count(*)::int from public.products where name in ('Sunlight soap', 'Red dhal') $$,
+  $$ values (2) $$, 'the retries leave exactly one of each product');
+select results_eq($$ select count(*)::int from public.product_costs where product_id = (select v from ids where k = 'soap') $$,
+  $$ values (1) $$, 'the retry does not save a second cost price');
 
 select throws_ok($$ select public.create_product((select v from ids where k = 'shop_a'), null,
   'Another soap', 99, 'piece', '4790000000011', null, null, null) $$,
