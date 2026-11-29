@@ -39,6 +39,8 @@ set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","r
 select results_eq($$ select name from public.shops $$, array['Kelum Stores'], 'Assistant A sees shop A');
 update public.shops set address = 'Changed by assistant';
 select is((select address from public.shops), 'Main Street', 'Assistant cannot change shop settings');
+-- Since PS-112 authenticated has no INSERT grant on shop_members, so this proves the
+-- missing grant (the first layer), not the policy. A4 in 05_shop_isolation guards it.
 select throws_ok($$ insert into public.shop_members (shop_id, user_id, role, display_name)
   values ((select v from ids where k = 'shop_a'), '22222222-2222-2222-2222-222222222222', 'owner', 'x') $$,
   '42501', null, 'Assistant cannot add members directly');
