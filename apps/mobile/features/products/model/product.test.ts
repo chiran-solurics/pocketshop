@@ -177,8 +177,8 @@ describe('FR-14: filterProducts', () => {
   });
 
   // "ශ්‍රී" is ශ + ් + zero-width joiner + ර + ී. Escapes keep the joiner visible here.
-  const SRI_WITH_JOINER = 'ශ්‍රී';
-  const SRI_WITHOUT_JOINER = 'ශ්රී';
+  const SRI_WITH_JOINER = '\u0DC1\u0DCA\u200D\u0DBB\u0DD3';
+  const SRI_WITHOUT_JOINER = '\u0DC1\u0DCA\u0DBB\u0DD3';
 
   it('matches a Sinhala name saved with the zero-width joiner from a query typed without it', () => {
     const tea: Product = { ...base, id: 'si', name: `${SRI_WITH_JOINER} ලංකා තේ` };
