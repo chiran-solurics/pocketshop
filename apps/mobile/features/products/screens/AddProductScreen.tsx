@@ -1,23 +1,18 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { ScrollView } from 'react-native';
 
 import { useAuthStore } from '@/features/auth';
 import { useTranslation } from '@/shared/i18n';
+import { newId } from '@/shared/lib/ids';
+import { UNITS, type Unit } from '@/shared/types';
 import { Button, Screen, Text } from '@/shared/ui';
 
 import { ChoiceChips, type Choice } from '../components/ChoiceChips';
 import { FormField } from '../components/FormField';
-import {
-  EMPTY_PRODUCT_FORM,
-  parseProductForm,
-  UNITS,
-  type ProductForm,
-  type ProductFormField,
-  type Unit,
-} from '../model/product';
-import { BARCODE_TAKEN, NOT_SIGNED_IN, useProductStore } from '../store/productStore';
+import { EMPTY_PRODUCT_FORM, parseProductForm, type ProductForm, type ProductFormField } from '../model/product';
+import { BARCODE_TAKEN, NOT_OWNER, NOT_SIGNED_IN, useProductStore } from '../store/productStore';
 
 // FR-12: the Owner adds a product. Name and selling price are required.
 // React Hook Form holds the typed text; parseProductForm (Zod) decides what is valid.
@@ -28,12 +23,15 @@ export function AddProductScreen() {
   const { categories, fetchCategories, createProduct, saving, saveError, barcodeTakenBy, clearSaveError } =
     useProductStore();
 
+  // One id per form: saving again after a lost reply returns the same product, not a duplicate.
+  const [productId] = useState(newId);
+
   const {
     control,
     handleSubmit,
     setError,
     clearErrors,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ProductForm>({ defaultValues: EMPTY_PRODUCT_FORM });
 
   useEffect(() => {
@@ -60,7 +58,7 @@ export function AddProductScreen() {
       for (const field of Object.keys(parsed.errors) as ProductFormField[]) setError(field, { type: 'invalid' });
       return;
     }
-    if (await createProduct(shopId, parsed.data)) router.back();
+    if (await createProduct(shopId, productId, parsed.data)) router.back();
   });
 
   // Editing a field clears its error until the next save.
@@ -80,9 +78,13 @@ export function AddProductScreen() {
   const otherError =
     !shopId || saveError === NOT_SIGNED_IN
       ? t('common.notSignedIn')
-      : saveError !== null && saveError !== BARCODE_TAKEN
-        ? t('products.form.saveFailed')
-        : null;
+      : saveError === NOT_OWNER
+        ? t('products.form.ownerOnly')
+        : saveError !== null && saveError !== BARCODE_TAKEN
+          ? t('products.form.saveFailed')
+          : null;
+  // handleSubmit does not block a second tap while the first save is still running.
+  const busy = saving || isSubmitting;
 
   return (
     <Screen>
@@ -200,13 +202,18 @@ export function AddProductScreen() {
           </Text>
         ) : null}
 
-        <Button label={t('products.form.save')} onPress={() => void save()} loading={saving} disabled={!shopId} />
+        <Button
+          label={t('products.form.save')}
+          onPress={() => void save()}
+          loading={busy}
+          disabled={!shopId || isSubmitting}
+        />
         <Button
           label={t('products.form.cancel')}
           variant="secondary"
           className="mt-2"
           onPress={() => router.back()}
-          disabled={saving}
+          disabled={busy}
         />
       </ScrollView>
     </Screen>

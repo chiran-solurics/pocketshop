@@ -21,14 +21,14 @@
     "clearSearch": "Clear search",
     "add": "Add product",
     "units": {
-      "piece": "Piece",
-      "pack": "Pack",
+      "piece": "piece",
+      "pack": "pack",
       "kg": "kg",
       "g": "g",
-      "litre": "Litre",
+      "litre": "litre",
       "ml": "ml",
-      "metre": "Metre",
-      "box": "Box"
+      "metre": "metre",
+      "box": "box"
     },
     "form": {
       "title": "Add product",
@@ -51,7 +51,8 @@
       "reorderInvalid": "Enter 0 or more, or leave it empty. Piece, pack and box need a whole number.",
       "barcodeTaken": "This barcode is already used by {{name}}.",
       "barcodeTakenUnknown": "This barcode is already used by another product.",
-      "saveFailed": "Could not save the product. Check your connection and try again."
+      "saveFailed": "Could not save the product. Check your connection and try again.",
+      "ownerOnly": "Only the shop owner can add products."
     }
   },
   "comingSoon": "Coming soon",
