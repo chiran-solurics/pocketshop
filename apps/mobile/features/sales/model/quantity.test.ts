@@ -1,6 +1,6 @@
 import { UNITS } from '@/shared/types';
-
 import { calculateLineTotalCents, isValidQuantity } from './quantity';
+
 
 describe('isValidQuantity', () => {
   it.each(UNITS)('applies the quantity rules for %s', (unit) => {
