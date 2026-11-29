@@ -2,11 +2,11 @@ export {
   isLowStock,
   NewProductSchema,
   ProductSchema,
-  UNITS,
   type NewProduct,
   type Product,
-  type Unit,
 } from './model/product';
+// Kept so existing imports work; new code imports these from @/shared/types.
+export { UNITS, type Unit } from '@/shared/types';
 export { CategorySchema, type Category } from './model/category';
 export { ProductsListScreen } from './screens/ProductsListScreen';
 export { useProductStore } from './store/productStore';
