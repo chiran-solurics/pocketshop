@@ -1,4 +1,15 @@
 {
+  "language": {
+    "label": "App language",
+    "english": "English",
+    "sinhala": "Sinhala",
+    "tamil": "Tamil",
+    "short": {
+      "english": "ENGLISH",
+      "sinhala": "සිංහල",
+      "tamil": "தமிழ்"
+    }
+  },
   "common": {
     "loading": "Loading...",
     "retry": "Try again",

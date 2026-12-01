@@ -4,3 +4,4 @@ export { Card } from './Card';
 export { Screen } from './Screen';
 export { EmptyState, ErrorState, LoadingState } from './States';
 export { Text } from './Text';
+export { LanguagePicker } from './LanguagePicker';
