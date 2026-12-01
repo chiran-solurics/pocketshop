@@ -1,8 +1,13 @@
+import type { Unit } from '@/shared/types';
+
 import {
+  allowsDecimals,
+  EMPTY_PRODUCT_FORM,
   filterProducts,
   isLowStock,
   listCategories,
   NewProductSchema,
+  parseProductForm,
   parseProducts,
   ProductSchema,
   type Product,
@@ -99,7 +104,14 @@ describe('NewProductSchema (FR-12)', () => {
   const draft = { shop_id: base.shop_id, name: 'Red dhal', selling_price: 380 };
 
   it('defaults the unit to piece and the barcode to none', () => {
-    expect(NewProductSchema.parse(draft)).toEqual({ ...draft, unit: 'piece', barcode: null, category_id: null });
+    expect(NewProductSchema.parse(draft)).toEqual({
+      ...draft,
+      unit: 'piece',
+      barcode: null,
+      category_id: null,
+      cost_price: null,
+      reorder_level: null,
+    });
   });
 
   it('treats a blank barcode field as no barcode', () => {
@@ -192,5 +204,97 @@ describe('listCategories', () => {
       { ...base, category: '  ' },
     ];
     expect(listCategories(products)).toEqual(['Dairy', 'Hardware']);
+  });
+});
+
+describe('FR-12: parseProductForm', () => {
+  const shopId = base.shop_id;
+  const filled = { ...EMPTY_PRODUCT_FORM, name: 'Red dhal', selling_price: '380' };
+
+  it('needs only a name and a selling price, and defaults the unit to piece', () => {
+    const { data, errors } = parseProductForm(shopId, filled);
+    expect(errors).toBeNull();
+    expect(data).toEqual({
+      shop_id: shopId,
+      name: 'Red dhal',
+      selling_price: 380,
+      unit: 'piece',
+      barcode: null,
+      category_id: null,
+      cost_price: null,
+      reorder_level: null,
+    });
+  });
+
+  it('fails when the name or selling price is missing', () => {
+    expect(parseProductForm(shopId, EMPTY_PRODUCT_FORM).errors).toEqual({ name: true, selling_price: true });
+    expect(parseProductForm(shopId, { ...filled, name: '   ' }).errors).toEqual({ name: true });
+  });
+
+  it('fails when the selling price is not greater than zero or not a number', () => {
+    expect(parseProductForm(shopId, { ...filled, selling_price: '0' }).errors).toEqual({ selling_price: true });
+    expect(parseProductForm(shopId, { ...filled, selling_price: '-5' }).errors).toEqual({ selling_price: true });
+    expect(parseProductForm(shopId, { ...filled, selling_price: 'abc' }).errors).toEqual({ selling_price: true });
+  });
+
+  it('reads the optional numbers, allowing thousands separators', () => {
+    const { data } = parseProductForm(shopId, {
+      ...filled,
+      selling_price: '1,250.50',
+      cost_price: '1,100',
+      reorder_level: '2.5',
+      unit: 'kg',
+      barcode: ' 4792024010012 ',
+    });
+    expect(data).toMatchObject({
+      selling_price: 1250.5,
+      cost_price: 1100,
+      reorder_level: 2.5,
+      unit: 'kg',
+      barcode: '4792024010012',
+    });
+  });
+
+  it('allows a cost price of zero but rejects a negative cost or reorder level', () => {
+    expect(parseProductForm(shopId, { ...filled, cost_price: '0' }).errors).toBeNull();
+    expect(parseProductForm(shopId, { ...filled, cost_price: '-1', reorder_level: '-1' }).errors).toEqual({
+      cost_price: true,
+      reorder_level: true,
+    });
+  });
+
+  it('rejects number text that is not a plain price', () => {
+    expect(parseProductForm(shopId, { ...filled, selling_price: '1e3' }).errors).toEqual({ selling_price: true });
+    expect(parseProductForm(shopId, { ...filled, selling_price: '1,2,3' }).errors).toEqual({ selling_price: true });
+    expect(parseProductForm(shopId, { ...filled, selling_price: '0x10' }).errors).toEqual({ selling_price: true });
+  });
+
+  it('needs a whole-number reorder level for piece, pack and box, but allows decimals for kg', () => {
+    expect(parseProductForm(shopId, { ...filled, unit: 'piece', reorder_level: '2.5' }).errors).toEqual({
+      reorder_level: true,
+    });
+    expect(parseProductForm(shopId, { ...filled, unit: 'box', reorder_level: '3' }).errors).toBeNull();
+    expect(parseProductForm(shopId, { ...filled, unit: 'kg', reorder_level: '2.5' }).errors).toBeNull();
+  });
+
+  it('shows the whole-number error together with other field errors', () => {
+    expect(
+      parseProductForm(shopId, { ...filled, selling_price: '', unit: 'piece', reorder_level: '2.5' }).errors,
+    ).toEqual({ selling_price: true, reorder_level: true });
+  });
+
+  it('accepts numbers typed with a leading or trailing decimal point, but not a lone point', () => {
+    expect(parseProductForm(shopId, { ...filled, selling_price: '.5' }).data?.selling_price).toBe(0.5);
+    expect(parseProductForm(shopId, { ...filled, selling_price: '250.' }).data?.selling_price).toBe(250);
+    expect(parseProductForm(shopId, { ...filled, selling_price: '.' }).errors).toEqual({ selling_price: true });
+  });
+});
+
+describe('allowsDecimals', () => {
+  it('is true for weight, volume and length units only', () => {
+    const decimal: Unit[] = ['kg', 'g', 'litre', 'ml', 'metre'];
+    const whole: Unit[] = ['piece', 'pack', 'box'];
+    expect(decimal.every(allowsDecimals)).toBe(true);
+    expect(whole.some(allowsDecimals)).toBe(false);
   });
 });

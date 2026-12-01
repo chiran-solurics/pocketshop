@@ -18,7 +18,42 @@
     "searchPlaceholder": "Search by name or barcode",
     "allCategories": "All",
     "noMatches": "No products match your search.",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "add": "Add product",
+    "units": {
+      "piece": "piece",
+      "pack": "pack",
+      "kg": "kg",
+      "g": "g",
+      "litre": "litre",
+      "ml": "ml",
+      "metre": "metre",
+      "box": "box"
+    },
+    "form": {
+      "title": "Add product",
+      "name": "Name",
+      "sellingPrice": "Selling price (Rs)",
+      "costPrice": "Cost price (Rs)",
+      "costHint": "Optional. Only the owner can see this.",
+      "unit": "Unit",
+      "barcode": "Barcode",
+      "optional": "Optional",
+      "category": "Category",
+      "noCategory": "None",
+      "reorderLevel": "Low-stock level",
+      "reorderHint": "Optional. You get a low-stock alert at or below this amount.",
+      "save": "Save product",
+      "cancel": "Cancel",
+      "nameRequired": "Enter a name (up to 120 characters).",
+      "priceInvalid": "Enter a selling price greater than 0.",
+      "costInvalid": "Enter a cost price of 0 or more, or leave it empty.",
+      "reorderInvalid": "Enter 0 or more, or leave it empty. Piece, pack and box need a whole number.",
+      "barcodeTaken": "This barcode is already used by {{name}}.",
+      "barcodeTakenUnknown": "This barcode is already used by another product.",
+      "saveFailed": "Could not save the product. Check your connection and try again.",
+      "ownerOnly": "Only the shop owner can add products."
+    }
   },
   "comingSoon": "Coming soon",
   "sync": {

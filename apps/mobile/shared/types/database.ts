@@ -157,7 +157,10 @@ isOneToOne: true
             [_ in never]: never
           }
           Functions: {
-            "register_shop":
+            "create_product":
+{ Args: { "p_barcode": string,"p_category_id": string,"p_cost_price": number,"p_id": string,"p_name": string,"p_reorder_level": number,"p_selling_price": number,"p_shop_id": string,"p_unit": string }; Returns: string
+                           },
+"register_shop":
 { Args: { "p_display_name": string,"p_shop_name": string }; Returns: string
                            }
           }
