@@ -67,17 +67,15 @@
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
-  /* The italic serif accent at the end of each heading. */
-  h1 em,
-  h2 em {
+  /* The italic serif accent, used once: the motto in the hero. */
+  h1 em {
     font-family: var(--font-serif);
     font-style: italic;
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--color-shop);
   }
-  .on-dark h1 em,
-  .on-dark h2 em {
+  .on-dark h1 em {
     color: var(--color-marigold);
   }
   p {
@@ -187,7 +185,7 @@
     color: var(--color-new);
   }
 
-  /* Numbered section label above each heading, e.g. "01 · The problem". */
+  /* Small section label above each heading, e.g. "The problem". */
   .eyebrow {
     display: block;
     margin-bottom: 1rem;
