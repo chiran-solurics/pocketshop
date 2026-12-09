@@ -7,6 +7,11 @@
   --font-si: 'Noto Sans Sinhala', 'Schibsted Grotesk Variable', sans-serif;
   --font-ta: 'Noto Sans Tamil', 'Schibsted Grotesk Variable', sans-serif;
 
+  /* Type tokens: one size for every section heading, one for small page text. */
+  --text-section: 2.75rem;
+  --text-section--line-height: 1.1;
+  --text-small: 0.9375rem;
+
   --color-shop: #0f4c45;
   --color-shop-deep: #0a3530;
   --color-shop-soft: #e4edeb;
@@ -200,7 +205,7 @@
     display: block;
     width: 100%;
     min-height: 3rem;
-    border-radius: 0.6rem;
+    border-radius: 0.75rem;
     border: 1.5px solid #b9c7c4;
     background: #fff;
     padding: 0.65rem 0.85rem;

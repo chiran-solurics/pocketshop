@@ -18,14 +18,14 @@ const points = [
   <div class="wrap grid gap-14 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-16">
     <div>
       <p class="eyebrow">03 · Credit insight</p>
-      <h2 id="credit-title" class="text-3xl font-bold text-shop sm:text-[2.8rem]">Know who <em>pays on time.</em></h2>
+      <h2 id="credit-title" class="text-3xl font-bold text-shop sm:text-section">Know who <em>pays on time.</em></h2>
       <p class="mt-5 max-w-xl text-lg text-ink sm:text-xl">
         Right when you are about to give credit, PocketShop shows a simple badge for that customer, worked out from your shop’s own credit history.
       </p>
 
       <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-3" aria-label="The four badges">
         {bands.map((b) => (
-          <li class="flex items-center gap-2 text-[0.98rem] text-ink">
+          <li class="flex items-center gap-2 text-small text-ink">
             <span class={`badge ${b.cls} !text-sm`}><span aria-hidden="true">{b.icon}</span> {b.label}</span>
             <span class="text-muted">{b.text}</span>
           </li>
