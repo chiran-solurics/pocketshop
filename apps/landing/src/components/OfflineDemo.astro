@@ -3,10 +3,10 @@
 // and watch the saved sales sync. Mirrors the app's outbox: sales are saved on the
 // phone first with their own bill number, then sent when the connection returns.
 ---
-<div class="offline-demo grid items-center gap-10 rounded-[1.5rem] bg-shop-soft p-6 sm:p-10 lg:grid-cols-[1fr_22rem] lg:gap-16" data-offline-demo>
+<div class="offline-demo grid items-center gap-10 rounded-[1.5rem] bg-shop-soft p-6 sm:p-10 lg:grid-cols-[1fr_18rem] lg:gap-16" data-offline-demo>
   <div>
-    <p class="text-sm font-bold uppercase tracking-[0.14em] text-shop">Try it</p>
-    <h3 class="mt-2 text-2xl font-bold text-ink sm:text-3xl">No signal? Keep selling.</h3>
+    <p class="eyebrow">Try it</p>
+    <h3 class="text-2xl font-semibold text-ink sm:text-3xl">No signal? Keep selling.</h3>
     <p class="mt-3 max-w-lg text-lg text-muted">
       Sales are saved on the phone first, each with its own bill number, and sent when the connection comes back. Turn the signal off, ring up a sale or two, then turn it back on.
     </p>
@@ -19,14 +19,14 @@
     </div>
   </div>
 
-  <div class="mx-auto w-full max-w-[22rem] overflow-hidden rounded-[1.8rem] border-[0.4rem] border-[#0a1f1c] bg-[#f5f6f4] shadow-[0_1.4em_2.8em_-1.2em_rgb(10_31_28/0.5)]">
+  <div class="phone mx-auto w-full max-w-[18rem] overflow-hidden bg-[#f5f6f4]">
     <div class="flex items-center justify-between bg-shop px-5 py-4 text-white">
       <span class="text-lg font-bold">Today’s sales</span>
       <span class="od-chip rounded-full px-2.5 py-0.5 text-xs font-bold" data-chip>Online</span>
     </div>
     <p class="od-banner hidden bg-marigold-soft px-5 py-2 text-[0.85rem] font-semibold text-watch-text" data-banner></p>
-    <ul class="min-h-[15.5rem] space-y-2 p-3" data-list>
-      <li class="od-row flex items-center gap-3 rounded-[0.65rem] bg-white px-3 py-2.5">
+    <ul class="min-h-[16.5rem] space-y-2 p-3" data-list>
+      <li class="od-row flex items-center gap-3 rounded-[1rem] bg-white px-3 py-2.5">
         <span class="min-w-0 flex-1">
           <span class="block text-[0.9rem] font-bold text-ink">B-00042 · Sugar 1kg</span>
           <span class="od-state block text-[0.78rem] font-semibold text-reliable-text">✓ Synced</span>
@@ -78,10 +78,10 @@
   }
   @keyframes od-in {
     from {
-      clip-path: inset(0 100% 0 0 round 0.65rem);
+      clip-path: inset(0 100% 0 0 round 1rem);
     }
     to {
-      clip-path: inset(0 0 0 0 round 0.65rem);
+      clip-path: inset(0 0 0 0 round 1rem);
     }
   }
 </style>

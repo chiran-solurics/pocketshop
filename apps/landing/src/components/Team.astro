@@ -13,7 +13,7 @@ const initials = (n: string) => n.split(' ').filter((w) => /^[A-Z]/.test(w)).sli
     <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
       <div>
         <p class="eyebrow">The team</p>
-    <h2 id="team-title" class="text-3xl font-bold text-ink sm:text-section">The team behind PocketShop.</h2>
+    <h2 id="team-title" class="text-3xl font-semibold text-ink sm:text-section">The team behind PocketShop</h2>
         <p class="mt-5 max-w-lg text-lg text-muted">
           We are SDGP group CS-69, five students at the Informatics Institute of Technology (IIT), Sri Lanka, studying for a University of Westminster degree. We are building PocketShop for Solurics (Pvt) Ltd, after visiting shops and asking owners how they keep their books.
         </p>
@@ -28,7 +28,7 @@ const initials = (n: string) => n.split(' ').filter((w) => /^[A-Z]/.test(w)).sli
                 <span class="grid size-16 shrink-0 place-items-center rounded-full bg-shop text-lg font-bold text-white" aria-hidden="true">{initials(m.name)}</span>
               )}
               <div class="min-w-0 flex-1">
-                <p class="text-lg font-bold text-ink">{m.name}</p>
+                <p class="text-lg font-semibold text-ink">{m.name}</p>
                 <p class="text-muted">{m.role}</p>
               </div>
               {m.linkedin && (

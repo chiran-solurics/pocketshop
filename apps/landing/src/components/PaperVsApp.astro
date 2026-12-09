@@ -3,11 +3,11 @@
 // and in PocketShop (right). A native range input drives it, so it works
 // with a keyboard and screen readers. Everything is sized in em.
 const rows = [
-  { name: 'Mr. Sunil', paper: '1,200', scrawl: '', initial: 'S', band: 'reliable', icon: '✓', label: 'Reliable', owes: '1,200', due: 'Due 30 Nov' },
-  { name: 'Priya Stores', paper: '12,750', scrawl: '??', initial: 'P', band: 'watch', icon: '!', label: 'Watch', owes: '12,750', due: 'Due today' },
-  { name: 'Suresh (lorry)', paper: '3,200', scrawl: 'ask him!!', initial: 'S', band: 'risk', icon: '!!', label: 'High risk', owes: '5,600', due: '45 days overdue' },
-  { name: 'Sumana', paper: '450', scrawl: '', initial: 'S', band: 'new', icon: '•', label: 'New', owes: '450', due: 'Due 4 Dec' },
-  { name: 'Kamal (Mason)', paper: '8,900', scrawl: 'paid 2000?', initial: 'K', band: 'watch', icon: '!', label: 'Watch', owes: '8,900', due: '12 days overdue' },
+  { name: 'Mr. Sunil', paper: '1,200', scrawl: '', initial: 'S', band: 'reliable', label: 'Reliable', owes: '1,200', due: 'Due 30 Nov' },
+  { name: 'Priya Stores', paper: '12,750', scrawl: '??', initial: 'P', band: 'watch', label: 'Watch', owes: '12,750', due: 'Due today' },
+  { name: 'Suresh (lorry)', paper: '3,200', scrawl: 'ask him!!', initial: 'S', band: 'risk', label: 'High risk', owes: '5,600', due: '45 days overdue' },
+  { name: 'Sumana', paper: '450', scrawl: '', initial: 'S', band: 'new', label: 'New', owes: '450', due: 'Due 4 Dec' },
+  { name: 'Kamal (Mason)', paper: '8,900', scrawl: 'paid 2000?', initial: 'K', band: 'watch', label: 'Watch', owes: '8,900', due: '12 days overdue' },
 ];
 ---
 <figure class="pva" aria-labelledby="pva-caption">
@@ -42,7 +42,7 @@ const rows = [
           <li class="flex h-[2.2em] items-center gap-[0.7em] rounded-[0.5em] bg-white px-[0.6em]">
             <span class="grid size-[1.6em] shrink-0 place-items-center rounded-full bg-shop-soft text-[0.8em] font-bold text-shop">{r.initial}</span>
             <span class="min-w-0 flex-1 truncate text-[0.9em] font-bold">{r.name}</span>
-            <span class={`badge badge-${r.band} !text-[0.7em]`}>{r.icon} {r.label}</span>
+            <span class={`badge badge-${r.band} !text-[0.7em]`}>{r.label}</span>
             <span class={`hidden w-[8.5em] text-right text-[0.75em] sm:inline ${r.due.includes('overdue') ? 'font-semibold text-risk-text' : 'text-muted'}`}>{r.due}</span>
             <span class="w-[5.6em] text-right text-[0.9em] font-bold">LKR {r.owes}</span>
           </li>
