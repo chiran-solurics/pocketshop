@@ -2,7 +2,6 @@
 
 @theme {
   --font-sans: 'Schibsted Grotesk Variable', 'Noto Sans Sinhala', 'Noto Sans Tamil', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Playfair Display Variable', Georgia, serif;
   --font-hand: 'Kalam', 'Segoe Print', cursive;
   --font-si: 'Noto Sans Sinhala', 'Schibsted Grotesk Variable', sans-serif;
   --font-ta: 'Noto Sans Tamil', 'Schibsted Grotesk Variable', sans-serif;
@@ -67,17 +66,6 @@
     text-wrap: balance;
     line-height: 1.1;
     letter-spacing: -0.02em;
-  }
-  /* The italic serif accent, used once: the motto in the hero. */
-  h1 em {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--color-shop);
-  }
-  .on-dark h1 em {
-    color: var(--color-marigold);
   }
   p {
     text-wrap: pretty;
