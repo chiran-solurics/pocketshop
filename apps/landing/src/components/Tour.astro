@@ -22,28 +22,28 @@ const chapters = [
 ---
 <section id="features" class="on-dark bg-shop-deep py-20 text-white md:py-28" aria-labelledby="tour-title">
   <div class="wrap">
-    <p class="eyebrow">02 · Features</p>
-    <h2 id="tour-title" class="max-w-2xl text-3xl font-bold sm:text-[2.8rem]">A tour of <em>the app.</em></h2>
+    <p class="eyebrow">Features</p>
+    <h2 id="tour-title" class="max-w-2xl text-3xl font-semibold sm:text-section">A tour of the app</h2>
     <div class="mt-12 grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-20">
       <ol class="space-y-16 lg:space-y-0">
         {chapters.map((c, i) => (
-          <li class="chapter lg:flex lg:min-h-[78vh] lg:items-center" data-step={i}>
+          <li class="chapter lg:flex lg:min-h-[60svh] lg:items-center" data-step={i}>
             <div class="max-w-lg">
-              <p class="font-semibold text-marigold">{c.kicker}</p>
-              <h3 class="mt-2 text-3xl font-bold leading-tight sm:text-4xl">{c.title}</h3>
+              <p class="font-medium text-white/75">{c.kicker}</p>
+              <h3 class="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{c.title}</h3>
               <p class="mt-4 text-lg text-white/80">{c.text}</p>
-              <div class="mx-auto mt-8 w-[70%] max-w-[18rem] rounded-[2rem] border-[7px] border-[#061f1c] bg-[#061f1c] lg:hidden">
-                <Picture src={c.src} alt={c.alt} formats={['avif', 'webp']} widths={[300, 540]} sizes="70vw" loading="lazy" class="block w-full rounded-[1.5rem]" />
+              <div class="phone mx-auto mt-8 w-[70%] max-w-[18rem] lg:hidden">
+                <Picture src={c.src} alt={c.alt} formats={['avif', 'webp']} widths={[300, 540]} sizes="70vw" loading="lazy" class="phone-screen" />
               </div>
             </div>
           </li>
         ))}
       </ol>
       <div class="hidden lg:block" aria-hidden="true">
-        <div class="sticky top-[12vh] rounded-[2.4rem] border-[9px] border-[#061f1c] bg-[#061f1c] shadow-[0_0_0_1px_rgb(255_255_255/0.12),0_40px_80px_-20px_rgb(0_0_0/0.7)]">
-          <div class="relative overflow-hidden rounded-[1.8rem]">
+        <div class="phone sticky top-24 ml-auto w-[min(100%,calc((100svh-8rem)/2.11))]">
+          <div class="phone-screen relative overflow-hidden">
             {chapters.map((c, i) => (
-              <Picture src={c.src} alt="" formats={['avif', 'webp']} widths={[360, 720]} sizes="22rem" loading="lazy" class={`tour-shot block w-full transition-opacity duration-500 ${i === 0 ? '' : 'absolute inset-0 opacity-0'}`} data-shot={i} />
+              <Picture src={c.src} alt="" formats={['avif', 'webp']} widths={[360, 720]} sizes="22rem" loading="lazy" class={`tour-shot block w-full ${i === 0 ? '' : 'absolute inset-0 is-off'}`} data-shot={i} />
             ))}
           </div>
         </div>
@@ -59,7 +59,7 @@ const chapters = [
       for (const e of entries) {
         if (!e.isIntersecting) continue;
         const step = (e.target as HTMLElement).dataset.step;
-        shots.forEach((s) => s.classList.toggle('opacity-0', s.dataset.shot !== step));
+        shots.forEach((s) => s.classList.toggle('is-off', s.dataset.shot !== step));
       }
     },
     { rootMargin: '-45% 0px -45% 0px' },
