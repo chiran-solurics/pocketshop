@@ -20,6 +20,16 @@
     "noMatches": "No products match your search.",
     "clearSearch": "Clear search"
   },
+  "sales": {
+    "title": "New sale",
+    "quantity": "Quantity",
+    "unitPrice": "Unit price after discount",
+    "lineTotal": "Line total",
+    "saleTotal": "Sale total",
+    "invalidWholeQuantity": "Enter a whole number greater than zero.",
+    "invalidDecimalQuantity": "Enter a quantity greater than zero with up to 3 decimal places.",
+    "invalidSaleTotal": "Correct the quantities to calculate the sale total."
+  },
   "comingSoon": "Coming soon",
   "sync": {
     "offline": "Offline",
