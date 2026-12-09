@@ -11,8 +11,8 @@ const langs = [
 ---
 <section class="on-light py-20 md:py-28" aria-labelledby="counter-title">
   <div class="wrap">
-    <p class="eyebrow">04 · At the counter</p>
-    <h2 id="counter-title" class="max-w-2xl text-3xl font-bold text-ink sm:text-[2.6rem]">Built for a <em>busy counter.</em></h2>
+    <p class="eyebrow">At the counter</p>
+    <h2 id="counter-title" class="max-w-2xl text-3xl font-semibold text-ink sm:text-section">Built for a busy counter</h2>
     <p class="mt-4 max-w-2xl text-lg text-muted sm:text-xl">
       Designed so an owner can set it up in an afternoon and use it between customers.
     </p>
@@ -24,21 +24,21 @@ const langs = [
     <div class="mt-16 grid gap-12 md:grid-cols-2 md:gap-16">
       <div>
         <span class="grid size-11 place-items-center rounded-xl bg-shop-soft text-shop"><Icon name="users" /></span>
-        <h3 class="mt-4 text-xl font-bold text-ink">Your assistant sells. You stay in charge.</h3>
+        <h3 class="mt-4 text-xl font-semibold text-ink">Your assistant sells. You stay in charge.</h3>
         <p class="mt-2 text-muted">
           Give each assistant their own login. They can sell and give credit, but they cannot see your profit or change your prices.
         </p>
       </div>
       <div>
         <span class="grid size-11 place-items-center rounded-xl bg-shop-soft text-shop"><Icon name="globe" /></span>
-        <h3 class="mt-4 text-xl font-bold text-ink">In your language</h3>
+        <h3 class="mt-4 text-xl font-semibold text-ink">In your language</h3>
         <p class="mt-2 text-muted">Use the app, and send bills, in Sinhala, Tamil or English. Try it:</p>
 
         <div class="mt-4 inline-flex rounded-xl bg-shop-soft p-1" role="group" aria-label="Preview language">
           {langs.map((l, i) => (
             <button
               type="button"
-              class={`lang-btn ${l.font} min-h-10 rounded-lg px-3.5 text-[0.95rem] font-semibold text-shop`}
+              class={`lang-btn ${l.font} min-h-10 rounded-lg px-3.5 text-small font-semibold text-shop`}
               aria-pressed={i === 0 ? 'true' : 'false'}
               data-lang={l.code}
             >{l.button}</button>
@@ -46,7 +46,7 @@ const langs = [
         </div>
 
         {langs.map((l, i) => (
-          <div class={`${l.font} mt-4 max-w-[20rem] overflow-hidden rounded-2xl border border-line bg-white shadow-sm`} data-lang-panel={l.code} hidden={i !== 0} lang={l.code}>
+          <div class={`swap-in ${l.font} mt-4 max-w-[20rem] overflow-hidden rounded-2xl border border-line bg-white shadow-sm`} data-lang-panel={l.code} hidden={i !== 0} lang={l.code}>
             <div class="flex items-center justify-between bg-shop px-4 py-3 text-white">
               <span class="font-bold">{l.title}</span>
               <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-xs">{l.offline}</span>

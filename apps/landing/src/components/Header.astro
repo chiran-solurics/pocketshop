@@ -13,7 +13,7 @@ const links = [
   { href: `${base}#team`, label: 'Team' },
 ];
 ---
-<header class="on-light sticky top-0 z-40 border-b border-line/70 bg-page/95 backdrop-blur supports-[backdrop-filter]:bg-page/85">
+<header class="on-light sticky top-0 z-40 border-b border-line bg-page">
   <nav class="wrap flex h-16 items-center justify-between gap-4" aria-label="Main">
     <a href="/" class="flex items-center rounded-md">
       <Logo height={40} class="h-10 w-auto" />
@@ -22,13 +22,13 @@ const links = [
     <ul class="hidden items-center gap-1 md:flex">
       {links.map((l) => (
         <li>
-          <a href={l.href} class="rounded-md px-3 py-2 text-[0.95rem] font-medium text-muted hover:text-shop">{l.label}</a>
+          <a href={l.href} class="rounded-md px-3 py-2 text-small font-medium text-muted hover:text-shop">{l.label}</a>
         </li>
       ))}
     </ul>
 
     <div class="flex items-center gap-2">
-      <a href={`${base}#early-access`} class="btn btn-dark hidden min-h-11 px-4 py-2 text-[0.95rem] sm:inline-flex">Get early access</a>
+      <a href={`${base}#early-access`} class="btn btn-dark hidden min-h-11 px-4 py-2 text-small sm:inline-flex">Get early access</a>
       <button
         type="button"
         class="inline-flex size-11 items-center justify-center rounded-lg text-shop md:hidden"
@@ -37,10 +37,10 @@ const links = [
         data-menu-button
       >
         <span class="sr-only">Menu</span>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-          <path data-open d="M4 7h16M4 12h16M4 17h16" />
-          <path data-close class="hidden" d="M6 6l12 12M18 6 6 18" />
-        </svg>
+        <span class="menu-icons grid" aria-hidden="true">
+          <svg class="menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <svg class="menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </span>
       </button>
     </div>
   </nav>
@@ -59,6 +59,27 @@ const links = [
   </div>
 </header>
 
+<style>
+  .menu-icon {
+    grid-area: 1 / 1;
+    transition:
+      opacity 200ms ease,
+      filter 200ms ease,
+      transform 200ms ease;
+  }
+  [aria-expanded='true'] .menu-icon:first-child,
+  [aria-expanded='false'] .menu-icon:last-child {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-icon {
+      transition: none;
+    }
+  }
+</style>
+
 <script>
   const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
   const menu = document.querySelector<HTMLElement>('[data-menu]');
@@ -66,8 +87,6 @@ const links = [
     const set = (open: boolean) => {
       button.setAttribute('aria-expanded', String(open));
       menu.classList.toggle('hidden', !open);
-      button.querySelector('[data-open]')?.classList.toggle('hidden', open);
-      button.querySelector('[data-close]')?.classList.toggle('hidden', !open);
     };
     button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
     menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => set(false)));

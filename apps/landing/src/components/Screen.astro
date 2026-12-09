@@ -10,7 +10,7 @@ interface Props {
 }
 const { src, alt, class: cls = '', eager = false } = Astro.props;
 ---
-<div class={`rounded-[1.6rem] border-[6px] border-[#0a1f1c] bg-[#0a1f1c] shadow-[0_18px_40px_-18px_rgb(10_31_28/0.55)] ${cls}`}>
+<div class={`phone ${cls}`}>
   <Picture
     src={src}
     alt={alt}
@@ -19,6 +19,6 @@ const { src, alt, class: cls = '', eager = false } = Astro.props;
     sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 13rem, 60vw"
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"
-    class="block h-auto w-full rounded-[1.2rem]"
+    class="phone-screen h-auto"
   />
 </div>

@@ -11,14 +11,14 @@ const steps = [
 <section id="how" class="on-light border-t border-line bg-white py-20 md:py-28" aria-labelledby="how-title">
   <div class="wrap grid items-center gap-14 lg:grid-cols-[1fr_17rem] lg:gap-20">
     <div>
-      <p class="eyebrow">05 · How it works</p>
-    <h2 id="how-title" class="text-3xl font-bold text-ink sm:text-[2.6rem]">Set up in <em>an afternoon.</em></h2>
+      <p class="eyebrow">How it works</p>
+    <h2 id="how-title" class="text-3xl font-semibold text-ink sm:text-section">Set up in an afternoon</h2>
       <ol class="mt-10 space-y-8">
         {steps.map((s, i) => (
           <li class="flex gap-5">
-            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-marigold text-xl font-bold text-shop-deep" aria-hidden="true">{i + 1}</span>
-            <div class="pt-1">
-              <h3 class="text-xl font-bold text-ink"><span class="sr-only">Step {i + 1}: </span>{s.title}</h3>
+            <span class="w-6 shrink-0 text-xl font-semibold tabular-nums text-shop" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3 class="text-xl font-semibold text-ink"><span class="sr-only">Step {i + 1}: </span>{s.title}</h3>
               <p class="mt-1.5 max-w-lg text-muted">{s.text}</p>
             </div>
           </li>
@@ -27,7 +27,7 @@ const steps = [
     </div>
     <figure class="mx-auto w-[64%] max-w-[17rem] lg:w-full">
       <Screen src={dashboard} alt="Owner home screen: today's sales LKR 48,250 from 62 bills, LKR 9,400 given on credit, and alerts for low stock, overdue credit, a supplier payment and sell-by batches." />
-      <figcaption class="mt-3 text-center text-[0.95rem] font-semibold text-ink">The morning home screen</figcaption>
+      <figcaption class="mt-3 text-center text-small font-semibold text-ink">The morning home screen</figcaption>
     </figure>
   </div>
 </section>

@@ -2,10 +2,14 @@
 
 @theme {
   --font-sans: 'Schibsted Grotesk Variable', 'Noto Sans Sinhala', 'Noto Sans Tamil', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Playfair Display Variable', Georgia, serif;
   --font-hand: 'Kalam', 'Segoe Print', cursive;
   --font-si: 'Noto Sans Sinhala', 'Schibsted Grotesk Variable', sans-serif;
   --font-ta: 'Noto Sans Tamil', 'Schibsted Grotesk Variable', sans-serif;
+
+  /* Type tokens: one size for every section heading, one for small page text. */
+  --text-section: 2.75rem;
+  --text-section--line-height: 1.1;
+  --text-small: 0.9375rem;
 
   --color-shop: #0f4c45;
   --color-shop-deep: #0a3530;
@@ -15,11 +19,13 @@
   --color-page: #fbfcfa;
   --color-ink: #16211f;
   --color-muted: #4b5a57;
-  --color-line: #d7e0de;
+  /* Hairlines are see-through so they sit on any surface (page, white, shop-soft). */
+  --color-line: rgb(10 53 48 / 0.14);
   --color-paper: #fdfdfb;
   --color-rule: #9db7d5;
   --color-margin: #d0574b;
   --color-pen: #1f3a8a;
+  --color-bezel: #0a1f1c;
 
   /* Risk bands, same as the app. -text variants pass AA on their soft background. */
   --color-reliable: #1e8e5a;
@@ -61,19 +67,6 @@
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
-  /* The italic serif accent at the end of each heading. */
-  h1 em,
-  h2 em {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--color-shop);
-  }
-  .on-dark h1 em,
-  .on-dark h2 em {
-    color: var(--color-marigold);
-  }
   p {
     text-wrap: pretty;
   }
@@ -109,7 +102,7 @@
     min-height: 3rem;
     padding: 0.75rem 1.4rem;
     border-radius: 0.75rem;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.2;
     text-decoration: none;
     transition:
@@ -160,9 +153,17 @@
     border-radius: 999px;
     padding: 0.1rem 0.55rem;
     font-size: 0.75rem;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
+  }
+  /* The risk dot: the band's colour, next to its word, as in the app. */
+  .badge::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 999px;
+    background: currentColor;
   }
   .badge-reliable {
     background: var(--color-reliable-soft);
@@ -181,25 +182,42 @@
     color: var(--color-new);
   }
 
-  /* Numbered section label above each heading, e.g. "01 · The problem". */
+  /* Small section label above each heading, e.g. "The problem". */
   .eyebrow {
     display: block;
-    margin-bottom: 1rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 500;
     color: var(--color-shop);
   }
   .on-dark .eyebrow {
-    color: var(--color-marigold);
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  /* One phone frame for every screenshot and demo. The screen's corner is the
+     frame's corner minus the bezel, so the two curves stay concentric. */
+  .phone {
+    --phone-r: 2.25rem;
+    --phone-bezel: 0.5rem;
+    border: var(--phone-bezel) solid var(--color-bezel);
+    border-radius: var(--phone-r);
+    background: var(--color-bezel);
+    box-shadow: 0 1.4rem 2.8rem -1.2rem rgb(10 31 28 / 0.5);
+  }
+  .on-dark .phone {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+  .phone-screen {
+    display: block;
+    width: 100%;
+    border-radius: calc(var(--phone-r) - var(--phone-bezel));
   }
 
   .field {
     display: block;
     width: 100%;
     min-height: 3rem;
-    border-radius: 0.6rem;
+    border-radius: 0.75rem;
     border: 1.5px solid #b9c7c4;
     background: #fff;
     padding: 0.65rem 0.85rem;
@@ -214,4 +232,45 @@
   .field[aria-invalid='true'] {
     border-color: var(--color-risk);
   }
+}
+
+/* Swaps (tour screenshots, menu icon, demo panels) blur through instead of a hard cut. */
+@layer components {
+  .tour-shot {
+    transition:
+      opacity 450ms ease,
+      filter 450ms ease;
+  }
+  .tour-shot.is-off {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  .swap-in:not([hidden]) {
+    animation: swap-in 220ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tour-shot {
+      transition: opacity 1ms;
+    }
+    .tour-shot.is-off {
+      filter: none;
+    }
+    .swap-in:not([hidden]) {
+      animation: none;
+    }
+  }
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+/* Hero phone: shows the top of the screen and fades into the section, no hard cut. */
+.hero-phone {
+  aspect-ratio: 22 / 25;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent);
 }
