@@ -46,7 +46,7 @@ const langs = [
         </div>
 
         {langs.map((l, i) => (
-          <div class={`${l.font} mt-4 max-w-[20rem] overflow-hidden rounded-2xl border border-line bg-white shadow-sm`} data-lang-panel={l.code} hidden={i !== 0} lang={l.code}>
+          <div class={`swap-in ${l.font} mt-4 max-w-[20rem] overflow-hidden rounded-2xl border border-line bg-white shadow-sm`} data-lang-panel={l.code} hidden={i !== 0} lang={l.code}>
             <div class="flex items-center justify-between bg-shop px-4 py-3 text-white">
               <span class="font-bold">{l.title}</span>
               <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-xs">{l.offline}</span>

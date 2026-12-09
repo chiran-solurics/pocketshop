@@ -15,7 +15,8 @@
   --color-page: #fbfcfa;
   --color-ink: #16211f;
   --color-muted: #4b5a57;
-  --color-line: #d7e0de;
+  /* Hairlines are see-through so they sit on any surface (page, white, shop-soft). */
+  --color-line: rgb(10 53 48 / 0.14);
   --color-paper: #fdfdfb;
   --color-rule: #9db7d5;
   --color-margin: #d0574b;
@@ -213,5 +214,38 @@
   }
   .field[aria-invalid='true'] {
     border-color: var(--color-risk);
+  }
+}
+
+/* Swaps (tour screenshots, menu icon, demo panels) blur through instead of a hard cut. */
+@layer components {
+  .tour-shot {
+    transition:
+      opacity 450ms ease,
+      filter 450ms ease;
+  }
+  .tour-shot.is-off {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  .swap-in:not([hidden]) {
+    animation: swap-in 220ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tour-shot {
+      transition: opacity 1ms;
+    }
+    .tour-shot.is-off {
+      filter: none;
+    }
+    .swap-in:not([hidden]) {
+      animation: none;
+    }
+  }
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
   }
 }

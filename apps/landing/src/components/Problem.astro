@@ -1,12 +1,13 @@
 ---
 import PaperVsApp from './PaperVsApp.astro';
 // The paper books a shop keeps today, drawn as exercise-book covers.
+// Covers share one OKLCH lightness (0.5) so no colour looks heavier than the rest.
 const books = [
-  { label: 'Naya', cover: 'bg-[#2f5d9e]', text: 'Credit gets forgotten, and years of records can be lost to one wet or torn book.' },
-  { label: 'Bills', cover: 'bg-[#a8443a]', text: 'Bills go missing, so nobody can check what was sold yesterday.' },
-  { label: 'Suppliers', cover: 'bg-[#3c7a52]', text: 'The supplier visit turns into an argument about what is owed.' },
-  { label: 'Cheques', cover: 'bg-[#7a5a3a]', text: 'Due dates slip past without anyone noticing.' },
-  { label: 'Low stock', cover: 'bg-[#5b5f66]', text: 'Shelves run empty, and slow stock spoils at the back.' },
+  { label: 'Naya', cover: 'bg-[oklch(0.5_0.117_257)]', text: 'Credit gets forgotten, and years of records can be lost to one wet or torn book.' },
+  { label: 'Bills', cover: 'bg-[oklch(0.5_0.134_28)]', text: 'Bills go missing, so nobody can check what was sold yesterday.' },
+  { label: 'Suppliers', cover: 'bg-[oklch(0.5_0.091_154)]', text: 'The supplier visit turns into an argument about what is owed.' },
+  { label: 'Cheques', cover: 'bg-[oklch(0.5_0.063_66)]', text: 'Due dates slip past without anyone noticing.' },
+  { label: 'Low stock', cover: 'bg-[oklch(0.5_0.012_262)]', text: 'Shelves run empty, and slow stock spoils at the back.' },
 ];
 const touches = ['the bill', 'the stock', "the customer's naya", "the month's profit"];
 ---

@@ -37,7 +37,7 @@ const markLabel: Record<string, string> = { '1': 'on time', '0': 'late', x: 'ove
       </div>
 
       {customers.map((c, i) => (
-        <div class="mt-3 rounded-2xl bg-white p-4" data-panel={c.id} hidden={i !== 0}>
+        <div class="swap-in mt-3 rounded-2xl bg-white p-4" data-panel={c.id} hidden={i !== 0}>
           <div class="flex items-start justify-between gap-3">
             <div>
               <p class="font-bold text-ink">{c.name}</p>
