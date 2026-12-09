@@ -5,6 +5,12 @@ name: Database backup
 # Secrets: SUPABASE_DB_URL = the Session pooler connection string (port 5432)
 # from Supabase > Connect. GitHub runners have no IPv6, so the direct
 # db.<ref>.supabase.co URL does not work here.
+# BACKUP_PASSPHRASE = a long random passphrase. The repo is public, so anyone
+# signed in to GitHub can download artifacts: the dump is encrypted with this
+# passphrase and only the encrypted file is uploaded. Keep the passphrase in
+# the team password manager too, or the backups cannot be restored.
+# To restore: download the artifact, then
+#   gpg --decrypt db-backup.tar.gz.gpg | tar -xz
 
 on:
   schedule:
@@ -23,19 +29,39 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Check the passphrase is set
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::BACKUP_PASSPHRASE secret is not set, refusing to back up unencrypted."
+            exit 1
+          fi
       - name: Dump roles, schema and data
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
-          mkdir -p backup
-          pnpm supabase db dump --db-url "$DB_URL" --role-only -f backup/roles.sql
-          pnpm supabase db dump --db-url "$DB_URL" -f backup/schema.sql
-          pnpm supabase db dump --db-url "$DB_URL" --data-only --use-copy -f backup/data.sql
-          ls -la backup
+          mkdir -p "$RUNNER_TEMP/backup"
+          pnpm supabase db dump --db-url "$DB_URL" --role-only -f "$RUNNER_TEMP/backup/roles.sql"
+          pnpm supabase db dump --db-url "$DB_URL" -f "$RUNNER_TEMP/backup/schema.sql"
+          pnpm supabase db dump --db-url "$DB_URL" --data-only --use-copy -f "$RUNNER_TEMP/backup/data.sql"
+          ls -la "$RUNNER_TEMP/backup"
+      - name: Encrypt the dump
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          mkdir -p encrypted
+          tar -czf - -C "$RUNNER_TEMP" backup \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 \
+                --pinentry-mode loopback --passphrase-fd 3 \
+                -o encrypted/db-backup.tar.gz.gpg 3<<<"$BACKUP_PASSPHRASE"
+          rm -rf "$RUNNER_TEMP/backup"
+          ls -la encrypted
       - uses: actions/upload-artifact@v4
         with:
           name: db-backup-${{ github.run_id }}
-          path: backup/
+          path: encrypted/db-backup.tar.gz.gpg
+          if-no-files-found: error
           retention-days: 30
       - name: Tell Discord if the backup failed
         if: failure()
