@@ -40,7 +40,7 @@ const chapters = [
         ))}
       </ol>
       <div class="hidden lg:block" aria-hidden="true">
-        <div class="phone sticky top-[12svh]">
+        <div class="phone sticky top-24 ml-auto w-[min(100%,calc((100svh-8rem)/2.11))]">
           <div class="phone-screen relative overflow-hidden">
             {chapters.map((c, i) => (
               <Picture src={c.src} alt="" formats={['avif', 'webp']} widths={[360, 720]} sizes="22rem" loading="lazy" class={`tour-shot block w-full ${i === 0 ? '' : 'absolute inset-0 is-off'}`} data-shot={i} />
